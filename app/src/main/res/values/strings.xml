@@ -48,4 +48,232 @@
         <item quantity="one">portion</item>
         <item quantity="other">portions</item>
     </plurals>
+    <!-- Actions partagées -->
+    <string name="action_add">Ajouter une recette</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_undo">Annuler</string>
+    <string name="action_see">Voir</string>
+    <string name="action_more">Plus d’actions</string>
+    <string name="picker_empty">Ajoute d’abord une recette.</string>
+
+    <!-- Ajout et tri -->
+    <string name="add_title">Ajouter une recette</string>
+    <string name="add_write">Écrire une recette</string>
+    <string name="add_write_help">Le formulaire, avec les ingrédients que tu utilises déjà</string>
+    <string name="add_paste">Coller un texte</string>
+    <string name="add_paste_help">Une recette ou tout un carnet, mis en forme par une IA</string>
+    <string name="sort_title">Ranger les recettes</string>
+    <string name="sort_by">Rangées par : %1$s</string>
+    <string name="sort_favorites">Favoris d’abord</string>
+    <string name="sort_recent">Les plus récentes</string>
+    <string name="sort_title_order">Titre</string>
+    <string name="sort_time">Les plus rapides</string>
+
+    <!-- Fiche -->
+    <string name="recipe_edit">Modifier</string>
+    <string name="recipe_share">Partager</string>
+    <string name="recipe_share_help">En texte, aux portions affichées</string>
+    <string name="recipe_delete">Supprimer la recette</string>
+    <string name="recipe_deleted">« %1$s » supprimée</string>
+    <string name="recipe_shop">Ajouter aux courses</string>
+    <string name="recipe_shop_update">Mettre à jour les courses</string>
+    <string name="recipe_shopped">Dans les courses, pour %1$s</string>
+
+    <!-- Semaine -->
+    <string name="week_title">Semaine</string>
+    <string name="week_range">%1$s au %2$s</string>
+    <string name="week_previous">Semaine précédente</string>
+    <string name="week_next">Semaine suivante</string>
+    <string name="week_add">Ajouter un repas</string>
+    <string name="week_add_to">Ajouter un repas, %1$s</string>
+    <string name="week_shop">Ajouter aux courses</string>
+    <string name="week_shopped">Les repas de la semaine sont dans les courses</string>
+    <string name="week_open_recipe">Ouvrir la recette</string>
+    <string name="week_remove">Retirer de la semaine</string>
+    <string name="week_removed">« %1$s » retiré de la semaine</string>
+
+    <!-- Courses -->
+    <string name="shopping_title">Courses</string>
+    <plurals name="shopping_left">
+        <item quantity="one">%1$d article à prendre</item>
+        <item quantity="other">%1$d articles à prendre</item>
+    </plurals>
+    <string name="shopping_all_taken">Tout est pris</string>
+    <string name="shopping_taken">Pris</string>
+    <string name="shopping_add">Ajouter l’article</string>
+    <string name="shopping_add_hint">Ajouter un article</string>
+    <string name="shopping_from_recipes">Choisir des plats</string>
+    <string name="shopping_clear">Vider la liste</string>
+    <string name="shopping_cleared">Liste vidée</string>
+    <string name="shopping_empty_title">Rien à acheter</string>
+    <string name="shopping_empty_text">Choisis des plats, ajoute les repas de la semaine, ou écris un article.</string>
+
+    <!-- Cuisiner avec -->
+    <string name="cookwith_title">Cuisiner avec</string>
+    <string name="cookwith_help">Touche ce que tu as sous la main : Popote trouve les recettes possibles.</string>
+    <string name="cookwith_hint">Un ingrédient</string>
+    <string name="cookwith_unknown">Aucune recette n’utilise cet ingrédient.</string>
+    <string name="cookwith_complete">Tu as tout ce qu’il faut</string>
+    <string name="cookwith_missing_names">Il manque : %1$s</string>
+    <plurals name="cookwith_missing">
+        <item quantity="one">Il manque %1$d ingrédient</item>
+        <item quantity="other">Il manque %1$d ingrédients</item>
+    </plurals>
+    <plurals name="cookwith_found">
+        <item quantity="one">%1$d recette</item>
+        <item quantity="other">%1$d recettes</item>
+    </plurals>
+
+    <!-- Formulaire -->
+    <string name="edit_new">Nouvelle recette</string>
+    <string name="edit_title">Modifier</string>
+    <string name="edit_save">Enregistrer</string>
+    <string name="edit_add_photo">Ajouter une photo</string>
+    <string name="edit_change_photo">Changer la photo</string>
+    <string name="edit_name">Titre</string>
+    <string name="edit_name_hint">Curry de pois chiches</string>
+    <string name="edit_title_missing">Donne un titre à la recette pour l’enregistrer.</string>
+    <string name="edit_prep">Préparation</string>
+    <string name="edit_cook">Cuisson</string>
+    <string name="unit_minutes">min</string>
+    <string name="edit_ingredients">Ingrédients</string>
+    <string name="edit_add_ingredient">Ajouter un ingrédient</string>
+    <string name="edit_steps_help">Une étape par ligne</string>
+    <string name="edit_steps_hint">Émincer les oignons</string>
+    <string name="edit_tags">Tags</string>
+    <string name="edit_new_tag">Nouveau tag</string>
+    <string name="edit_add_tag">Ajouter le tag</string>
+    <string name="edit_notes_hint">Moins de sel la prochaine fois</string>
+    <string name="leave_title">Enregistrer tes changements ?</string>
+    <string name="leave_text">Cette recette a été modifiée.</string>
+    <string name="leave_discard">Quitter sans enregistrer</string>
+    <string name="leave_continue">Continuer la saisie</string>
+
+    <!-- Ingrédient -->
+    <string name="ingredient_add">Ajouter un ingrédient</string>
+    <string name="ingredient_edit">Modifier l’ingrédient</string>
+    <string name="ingredient_name">Nom de l’ingrédient</string>
+    <string name="ingredient_quantity">Quantité</string>
+    <string name="ingredient_bad_quantity">Écris un nombre, par exemple 250, 1,5 ou 1/2.</string>
+    <string name="ingredient_unit">Unité</string>
+    <string name="ingredient_no_unit">Sans unité</string>
+    <string name="ingredient_aisle">Rayon</string>
+    <string name="ingredient_ok">Valider</string>
+    <string name="ingredient_remove">Retirer l’ingrédient</string>
+
+    <!-- Photo -->
+    <string name="photo_title">Photo du plat</string>
+    <string name="photo_take">Prendre une photo</string>
+    <string name="photo_pick">Choisir dans la galerie</string>
+    <string name="photo_remove">Revenir à la couverture dessinée</string>
+    <string name="photo_failed">Cette photo n’a pas pu être lue. Essaie avec une autre.</string>
+    <string name="photo_no_camera">Aucune application photo sur ce téléphone.</string>
+
+    <!-- Avec une IA -->
+    <string name="ai_title">Avec une IA</string>
+    <string name="ai_help">Copie les consignes, colle-les dans ton IA avec ta recette, puis colle sa réponse ici.</string>
+    <string name="ai_copy">Copier les consignes</string>
+    <string name="ai_paste">Coller la réponse</string>
+    <string name="ai_copied">Consignes copiées</string>
+    <string name="ai_filled">Recette remplie, relis avant d’enregistrer</string>
+    <string name="ai_no_tags">aucun pour l’instant</string>
+    <string name="ai_ask_new">Ma recette (texte, photo ou lien) :</string>
+    <string name="ai_ask_remodel">Voici ma recette actuelle, à remodeler selon ma demande :</string>
+    <string name="ai_ask_many">Mes recettes, à rendre à la suite (un bloc par recette, chacun commençant par « # Titre ») :</string>
+    <string name="ai_instructions">Aide-moi à préparer une recette pour mon app de cuisine Popote.\nRéponds UNIQUEMENT avec un bloc au format ci-dessous, sans rien avant ni après.\n\nRègles :\n- Une ligne par ingrédient : « - quantité unité | nom | rayon ».\n- Quantité en chiffres (250, 1,5 ou ½) ; laisse-la vide pour « selon le goût ».\n- Unités autorisées : %1$s. Pas d’unité pour un simple compte (« - 3 | Œufs | Crèmerie »).\n- Rayons autorisés : %2$s.\n- Tags, de préférence parmi ceux-ci : %3$s.\n- Étapes courtes, une par ligne, numérotées.\n- Durées en minutes.\n\nFormat :\n# Titre de la recette\nPortions : 4\nPréparation : 15 min\nCuisson : 30 min\nTags : Dessert, Rapide\n## Ingrédients\n- 250 g | Farine | Épicerie\n- 3 | Œufs | Crèmerie\n## Étapes\n1. Première étape.\n2. Deuxième étape.\n## Notes\nFacultatif.\n</string>
+
+    <!-- Import -->
+    <string name="import_title">Coller un texte</string>
+    <string name="import_help">Colle la réponse d’une IA, ou une recette partagée depuis Popote. Plusieurs recettes à la suite passent aussi.</string>
+    <string name="import_field">Texte</string>
+    <string name="import_field_hint"># Titre de la recette</string>
+    <string name="import_nothing">Aucune recette reconnue dans ce texte.</string>
+    <string name="import_untitled">Recette sans titre</string>
+    <string name="import_duplicate">Tu as déjà une recette de ce nom. Coche-la pour garder les deux.</string>
+    <plurals name="import_save">
+        <item quantity="one">Enregistrer %1$d recette</item>
+        <item quantity="other">Enregistrer %1$d recettes</item>
+    </plurals>
+    <plurals name="import_saved">
+        <item quantity="one">%1$d recette enregistrée</item>
+        <item quantity="other">%1$d recettes enregistrées</item>
+    </plurals>
+    <plurals name="ingredients">
+        <item quantity="one">%1$d ingrédient</item>
+        <item quantity="other">%1$d ingrédients</item>
+    </plurals>
+    <string name="warn_title">Le titre manque : ajoute une ligne « # Titre ».</string>
+    <string name="warn_servings">Portions non précisées : %1$d par défaut.</string>
+    <string name="warn_bad_servings">Ligne %1$d, portions illisibles : « %2$s ».</string>
+    <string name="warn_duration">Ligne %1$d, durée illisible : « %2$s ».</string>
+    <string name="warn_quantity">Ligne %1$d, quantité à vérifier : « %2$s ».</string>
+    <string name="warn_unit">Ligne %1$d, unité inconnue gardée telle quelle : « %2$s ».</string>
+    <string name="warn_aisle">Ligne %1$d, rayon inconnu rangé dans Divers : « %2$s ».</string>
+    <string name="warn_no_ingredients">Aucun ingrédient reconnu.</string>
+    <string name="warn_no_steps">Aucune étape reconnue.</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="settings_ambiance">Ambiance</string>
+    <string name="ambiance_expressive">Expressive</string>
+    <string name="ambiance_calm">Sobre</string>
+    <string name="ambiance_help">Sobre remplace les animations par de courts fondus.</string>
+    <string name="settings_haptics">Vibrations</string>
+    <string name="settings_haptics_help">Coche, étape, minuteur</string>
+    <string name="settings_data">Mes recettes</string>
+    <string name="settings_import">Importer plusieurs recettes</string>
+    <string name="settings_import_help">En collant un texte</string>
+    <string name="settings_aisles">Ordre des rayons</string>
+    <string name="settings_aisles_help">Pour que les courses suivent ton magasin</string>
+    <string name="aisle_up">Monter %1$s</string>
+    <string name="aisle_down">Descendre %1$s</string>
+    <string name="settings_version">Popote %1$s</string>
+    <string name="backup_save">Sauvegarder</string>
+    <string name="backup_save_help">Un fichier avec tes recettes et leurs photos, rangé où tu veux</string>
+    <string name="backup_running">Un instant…</string>
+    <string name="backup_done">Sauvegarde enregistrée</string>
+    <string name="backup_failed">L’opération a échoué, rien n’a changé. Vérifie l’espace libre et réessaie.</string>
+    <string name="backup_restore">Restaurer une sauvegarde</string>
+    <string name="backup_restore_help">Celles de Popote 1 fonctionnent aussi</string>
+    <string name="restore_title">Remplacer tes recettes ?</string>
+    <string name="restore_found">La sauvegarde contient %1$s et %2$s.</string>
+    <string name="restore_warning">Les recettes, la semaine et les courses de ce téléphone seront remplacées. Popote va redémarrer.</string>
+    <string name="restore_confirm">Remplacer par la sauvegarde</string>
+    <string name="restore_not_popote">Ce fichier n’est pas une sauvegarde de Popote. Rien n’a changé.</string>
+    <string name="restore_too_new">Cette sauvegarde vient d’une version plus récente. Mets Popote à jour, puis réessaie.</string>
+    <plurals name="recipes">
+        <item quantity="one">%1$d recette</item>
+        <item quantity="other">%1$d recettes</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+
+    <!-- Cuisson -->
+    <string name="cook_exit">Quitter la cuisson</string>
+    <string name="cook_progress">Étape %1$d sur %2$d</string>
+    <string name="cook_next">Étape suivante</string>
+    <string name="cook_previous">Étape précédente</string>
+    <string name="cook_serve">À table</string>
+    <string name="cook_in_all">%1$s en tout</string>
+    <plurals name="cook_touch_duration">
+        <item quantity="one">Touche la durée pour lancer le minuteur.</item>
+        <item quantity="other">Touche une durée pour lancer son minuteur.</item>
+    </plurals>
+
+    <!-- Minuteurs -->
+    <string name="timer_other">Régler un minuteur</string>
+    <string name="timer_minutes">Durée</string>
+    <string name="timer_start">Lancer</string>
+    <string name="timer_done">C’est prêt</string>
+    <string name="timer_running">Minuteur en cours</string>
+    <string name="timer_add_minute">Une minute de plus</string>
+    <string name="timer_stop">Arrêter</string>
+    <string name="channel_running">Minuteurs en cours</string>
+    <string name="channel_done">Minuteurs terminés</string>
 </resources>

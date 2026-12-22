@@ -2,9 +2,13 @@ package com.gabrielifrim.popote
 
 import android.app.Application
 import android.util.Log
+import com.gabrielifrim.popote.data.BackupArchive
+import com.gabrielifrim.popote.data.PlanningRepository
 import com.gabrielifrim.popote.data.Popote1Import
 import com.gabrielifrim.popote.data.PopoteDatabase
 import com.gabrielifrim.popote.data.RecipeRepository
+import com.gabrielifrim.popote.data.ShoppingRepository
+import com.gabrielifrim.popote.timer.Timers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,9 +21,15 @@ enum class Startup { LOADING, READY, FAILED }
 class PopoteApp : Application() {
     val database by lazy { PopoteDatabase.open(this) }
     val recipes by lazy { RecipeRepository(database, filesDir) }
+    val planning by lazy { PlanningRepository(database) }
+    val shopping by lazy { ShoppingRepository(database) }
+    val backup by lazy { BackupArchive(this, database, filesDir) }
+    val photos by lazy { PhotoStore(this) }
+    val timers by lazy { Timers(this) }
     val settings by lazy { SettingsStore(this) }
 
-    private val scope = MainScope()
+    /** Pour ce qui doit finir même si l'écran se ferme. */
+    val scope = MainScope()
     private val state = MutableStateFlow(Startup.LOADING)
     val startup: StateFlow<Startup> = state
 

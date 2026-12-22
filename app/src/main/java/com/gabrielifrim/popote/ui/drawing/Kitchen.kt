@@ -97,17 +97,32 @@ internal fun DrawScope.content(x: Float, y: Float, r: Float, look: Look) {
     }
 }
 
-/** Le bol : bord émaillé à la couleur du rayon, paroi de grès, contenu. [fill] : 0 = vide, 1 = plein. */
-internal fun DrawScope.bowl(x: Float, y: Float, r: Float, served: Served, fill: Float = 1f, night: Boolean = false, shadow: Float = 1f) {
+/** Rayon du contenu, en part du bol : 0 = vide, 1 = plein, un peu plus = à ras bord. */
+internal fun contentRadius(fill: Float): Float = when {
+    fill <= 0f -> 0f
+    fill < .15f -> .423f * fill / .15f // les premières cuillerées partent du fond
+    else -> .36f + .42f * min(1.08f, fill)
+}
+
+/** Le bol vide : bord émaillé à la couleur du rayon, paroi de grès. */
+internal fun DrawScope.bowlBase(x: Float, y: Float, r: Float, glaze: Color, night: Boolean, shadow: Float = 1f) {
     val stone = if (night) STONE_NIGHT else STONE
-    val glaze = served.glaze
     if (shadow > 0) softShadow(x, y, r, .08f, .13f, 1.13f, .42f * shadow)
     disc(diagonal(x, y, r, 0f to glaze.lit(.3f), .45f to glaze, 1f to glaze.shaded(.25f)), x, y, r)
     disc(diagonal(x, y, r, 0f to stone.shaded(.34f), .55f to stone.shaded(.06f), 1f to stone.lit(.6f)), x, y, r * .87f)
     disc(stone.shaded(.1f), x, y, r * .5f)
-    if (fill > 0) content(x, y, r * (.36f + .42f * min(1.08f, fill)), served.look)
+}
+
+/** Par-dessus le contenu : l'ombre du bord et le reflet de l'émail. */
+internal fun DrawScope.bowlGloss(x: Float, y: Float, r: Float) {
     clipDisc(x, y, r * .87f) { ring(INK_SHADOW.copy(alpha = .2f), x + r * .1f, y + r * .13f, r * .95f, r * .16f) }
     arc(HIGHLIGHT.copy(alpha = .62f), x, y, r * .945f, 1.02f, 1.55f, r * .035f)
+}
+
+internal fun DrawScope.bowl(x: Float, y: Float, r: Float, served: Served, fill: Float = 1f, night: Boolean = false) {
+    bowlBase(x, y, r, served.glaze, night)
+    content(x, y, r * contentRadius(fill), served.look)
+    bowlGloss(x, y, r)
 }
 
 /** Une couverture : les bols des vrais ingrédients sur un plan de travail. Même titre, même dessin. */

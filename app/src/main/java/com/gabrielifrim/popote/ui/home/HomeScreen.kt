@@ -25,7 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,14 +41,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gabrielifrim.popote.PopoteApp
 import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.domain.Recipe
+import com.gabrielifrim.popote.domain.RecipeSort
 import com.gabrielifrim.popote.domain.browse
 import com.gabrielifrim.popote.ui.component.EmptyBowl
+import com.gabrielifrim.popote.ui.component.ActionRow
 import com.gabrielifrim.popote.ui.component.Chip
 import com.gabrielifrim.popote.ui.component.Glyph
 import com.gabrielifrim.popote.ui.component.Icon
@@ -56,14 +61,19 @@ import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.SearchField
+import com.gabrielifrim.popote.ui.component.Sheet
+import com.gabrielifrim.popote.ui.component.Tab
+import com.gabrielifrim.popote.ui.component.TabScreen
 import com.gabrielifrim.popote.ui.durationLabel
 import com.gabrielifrim.popote.ui.servingsLabel
 import com.gabrielifrim.popote.ui.sharedCover
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
 data class Filter(val searching: Boolean = false, val search: String = "", val favorites: Boolean = false, val tags: Set<String> = emptySet()) {
@@ -73,31 +83,41 @@ data class Filter(val searching: Boolean = false, val search: String = "", val f
 /** Le plat mis en avant : prévu ce soir ([servings] connu), ou un favori proposé quand rien n'est prévu. */
 data class Tonight(val recipe: Recipe, val servings: Int?)
 
-data class HomeState(val total: Int, val recipes: List<Recipe>, val tonight: Tonight?, val tags: List<String>, val filter: Filter)
+data class HomeState(val total: Int, val recipes: List<Recipe>, val tonight: Tonight?, val tags: List<String>, val filter: Filter, val sort: RecipeSort)
 
-class HomeViewModel(app: PopoteApp) : ViewModel() {
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModel(private val app: PopoteApp) : ViewModel() {
     val filter = MutableStateFlow(Filter())
-    private val today = LocalDate.now()
+    private val today = MutableStateFlow(LocalDate.now())
+    private val meals = today.flatMapLatest { app.planning.meals(it, it) }
 
-    val state = combine(app.recipes.recipes, app.recipes.tags, app.database.planning().meals(today, today), filter) { all, tags, meals, filter ->
+    /** L'app peut rester ouverte d'un jour à l'autre : « ce soir » suit. */
+    fun refresh() { today.value = LocalDate.now() }
+    fun sortBy(sort: RecipeSort) = app.settings.update { copy(sort = sort) }
+
+    val state = combine(app.recipes.recipes, app.recipes.tags, meals, filter, app.settings.settings) { all, tags, meals, filter, settings ->
         val planned = meals.firstNotNullOfOrNull { meal -> all.find { it.id == meal.recipeId }?.let { Tonight(it, meal.servings) } }
         val favorites = all.filter { it.favorite }.sortedBy { it.id }
         // Un favori différent chaque jour, le même toute la journée.
-        val idea = favorites.getOrNull(if (favorites.isEmpty()) 0 else (today.toEpochDay() % favorites.size).toInt())?.let { Tonight(it, null) }
+        val idea = favorites.getOrNull(if (favorites.isEmpty()) 0 else (today.value.toEpochDay() % favorites.size).toInt())?.let { Tonight(it, null) }
         HomeState(
             total = all.size,
-            recipes = browse(all, filter.search, filter.tags).filter { !filter.favorites || it.favorite },
+            recipes = browse(all, filter.search, filter.tags, settings.sort).filter { !filter.favorites || it.favorite },
             tonight = if (filter.active) null else planned ?: idea,
             tags = tags.filter { tag -> all.any { tag in it.tags } },
             filter = filter,
+            sort = settings.sort,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 @Composable
-fun HomeScreen(app: PopoteApp, openRecipe: (Long) -> Unit) {
+fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit, cook: (Long, Int) -> Unit, open: (String) -> Unit) = TabScreen(Tab.RECIPES, onTab) {
     val model = viewModel { HomeViewModel(app) }
-    val state = model.state.collectAsStateWithLifecycle().value ?: return
+    LifecycleResumeEffect(Unit) { model.refresh(); onPauseOrDispose { } }
+    val state = model.state.collectAsStateWithLifecycle().value ?: return@TabScreen
+    var adding by remember { mutableStateOf(false) }
+    var sorting by remember { mutableStateOf(false) }
     val filter = state.filter
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
@@ -106,7 +126,7 @@ fun HomeScreen(app: PopoteApp, openRecipe: (Long) -> Unit) {
         Modifier.fillMaxSize().background(PopoteTheme.colors.background),
         contentPadding = PaddingValues(
             start = 20.dp + insets.calculateLeftPadding(direction), end = 20.dp + insets.calculateRightPadding(direction),
-            top = insets.calculateTopPadding() + 8.dp, bottom = insets.calculateBottomPadding() + 24.dp,
+            top = insets.calculateTopPadding() + 8.dp, bottom = 24.dp,
         ),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -117,33 +137,49 @@ fun HomeScreen(app: PopoteApp, openRecipe: (Long) -> Unit) {
             PageHeader(stringResource(R.string.home_title)) {
                 val label = stringResource(if (filter.searching) R.string.action_close_search else R.string.action_search)
                 IconAction(if (filter.searching) Glyph.CLOSE else Glyph.SEARCH, label, { model.filter.value = filter.copy(searching = !filter.searching, search = "") })
+                IconAction(Glyph.PLUS, stringResource(R.string.action_add), { adding = true })
+                IconAction(Glyph.GEAR, stringResource(R.string.settings_title), { open("settings") })
             }
         }
         if (filter.searching) wide("recherche") {
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
             SearchField(filter.search, { model.filter.value = filter.copy(search = it) }, stringResource(R.string.home_search_hint), Modifier.focusRequester(focus))
+            ActionRow(stringResource(R.string.cookwith_title), { open("cookwith") }, help = stringResource(R.string.cookwith_help))
         }
-        state.tonight?.let { tonight -> wide("ce soir") { TonightCard(tonight, openRecipe) } }
+        state.tonight?.let { tonight -> wide("ce soir") { TonightCard(tonight, openRecipe) { cook(tonight.recipe.id, tonight.servings ?: tonight.recipe.servings) } } }
         if (state.total > 0) wide("filtres") {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconAction(Glyph.SORT, stringResource(R.string.sort_by, stringResource(sortLabels.getValue(state.sort))), { sorting = true })
                 Chip(stringResource(R.string.home_favorites), filter.favorites, { model.filter.value = filter.copy(favorites = it) })
                 for (tag in state.tags) Chip(tag, tag in filter.tags, { on -> model.filter.value = filter.copy(tags = if (on) filter.tags + tag else filter.tags - tag) })
             }
         }
         if (state.recipes.isEmpty()) wide("vide") {
             val none = state.total == 0
-            Empty(stringResource(if (none) R.string.home_empty_title else R.string.home_no_match_title), stringResource(if (none) R.string.home_empty_text else R.string.home_no_match_text))
+            Empty(if (none) { { adding = true } } else null, stringResource(if (none) R.string.home_empty_title else R.string.home_no_match_title), stringResource(if (none) R.string.home_empty_text else R.string.home_no_match_text))
         }
         items(state.recipes, key = { it.id }) { recipe ->
             // La couverture du plat du soir est déjà à l'écran : deux éléments partagés de même clé se gêneraient.
             RecipeCard(recipe, shared = recipe.id != state.tonight?.recipe?.id, onClick = { openRecipe(recipe.id) })
         }
     }
+
+    if (adding) Sheet(stringResource(R.string.add_title), { adding = false }) {
+        ActionRow(stringResource(R.string.add_write), { adding = false; open("edit/0") }, help = stringResource(R.string.add_write_help))
+        ActionRow(stringResource(R.string.add_paste), { adding = false; open("import") }, help = stringResource(R.string.add_paste_help))
+    }
+    if (sorting) Sheet(stringResource(R.string.sort_title), { sorting = false }) { close ->
+        for ((sort, label) in sortLabels) Chip(stringResource(label), sort == state.sort, { model.sortBy(sort); close() })
+    }
 }
 
+private val sortLabels = mapOf(
+    RecipeSort.FAVORITES to R.string.sort_favorites, RecipeSort.RECENT to R.string.sort_recent, RecipeSort.TITLE to R.string.sort_title_order, RecipeSort.TIME to R.string.sort_time,
+)
+
 @Composable
-private fun TonightCard(tonight: Tonight, openRecipe: (Long) -> Unit) {
+private fun TonightCard(tonight: Tonight, openRecipe: (Long) -> Unit, onCook: () -> Unit) {
     val colors = PopoteTheme.colors
     val shape = RoundedCornerShape(26.dp)
     val recipe = tonight.recipe
@@ -154,7 +190,7 @@ private fun TonightCard(tonight: Tonight, openRecipe: (Long) -> Unit) {
             PopoteText(if (tonight.servings != null) stringResource(R.string.home_tonight, title) else recipe.title, style = PopoteTheme.type.title)
             val note = tonight.servings?.let { stringResource(R.string.home_for_servings, servingsLabel(it)) } ?: stringResource(R.string.home_suggestion)
             PopoteText(note, style = PopoteTheme.type.small, color = colors.mute)
-            PopoteButton(stringResource(R.string.action_cook), { openRecipe(recipe.id) }, Modifier.fillMaxWidth().padding(top = 10.dp))
+            PopoteButton(stringResource(R.string.action_cook), onCook, Modifier.fillMaxWidth().padding(top = 10.dp))
         }
     }
 }
@@ -177,10 +213,11 @@ private fun RecipeCard(recipe: Recipe, shared: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Empty(title: String, text: String) {
+private fun Empty(onAdd: (() -> Unit)?, title: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
         EmptyBowl()
         PopoteText(title, style = PopoteTheme.type.title, align = TextAlign.Center)
         PopoteText(text, color = PopoteTheme.colors.mute, align = TextAlign.Center)
+        if (onAdd != null) PopoteButton(stringResource(R.string.action_add), onAdd, Modifier.padding(top = 8.dp))
     }
 }

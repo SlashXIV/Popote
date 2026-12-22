@@ -1,5 +1,6 @@
 package com.gabrielifrim.popote
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,13 +31,28 @@ import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.motion.LocalHapticsEnabled
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
+    private val opened = MutableStateFlow<OpenCooking?>(null)
+
+    private fun read(intent: Intent?) {
+        if (intent?.action != OPEN_COOKING) return
+        opened.value = OpenCooking(intent.getLongExtra(RECIPE, 0), intent.getIntExtra(SERVINGS, 1), intent.getIntExtra(STEP, 0))
+        intent.action = null // une rotation ne rouvre pas la cuisson
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        read(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val app = application as PopoteApp
         // L'icône reste affichée pendant la reprise des recettes : jamais une liste vide par erreur.
         installSplashScreen().setKeepOnScreenCondition { app.startup.value == Startup.LOADING }
         super.onCreate(savedInstanceState)
+        read(intent)
         setContent {
             val settings by app.settings.settings.collectAsStateWithLifecycle()
             val startup by app.startup.collectAsStateWithLifecycle()
@@ -54,7 +70,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(PopoteTheme.colors.background)) {
                         when (startup) {
                             Startup.LOADING -> Unit
-                            Startup.READY -> PopoteNavigation(app)
+                            Startup.READY -> PopoteNavigation(app, opened)
                             Startup.FAILED -> StartFailed(app::start)
                         }
                     }
@@ -62,7 +78,17 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    companion object {
+        const val OPEN_COOKING = "com.gabrielifrim.popote.OPEN_COOKING"
+        const val RECIPE = "recipe"
+        const val SERVINGS = "servings"
+        const val STEP = "step"
+    }
 }
+
+/** Une étape à rouvrir, depuis la notification d'un minuteur. */
+data class OpenCooking(val recipeId: Long, val servings: Int, val step: Int)
 
 @Composable
 private fun StartFailed(retry: () -> Unit) {

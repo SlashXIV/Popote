@@ -19,7 +19,7 @@ fun RecipePicture(recipe: Recipe, modifier: Modifier = Modifier) {
 
 /** Le bol vide des écrans sans contenu. */
 @Composable
-fun EmptyBowl() = Bowl("", null, size = 150.dp, fill = 0f)
+fun EmptyBowl() = Bowl("", null, size = 150.dp, fill = { 0f })
 
 /** Une photo du dossier de l'app, chargée à la taille affichée (Coil) et orientée selon son EXIF. */
 @Composable
