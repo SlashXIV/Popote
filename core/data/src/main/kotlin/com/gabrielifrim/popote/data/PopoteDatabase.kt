@@ -22,7 +22,8 @@ interface RecipeDao {
     @Query("DELETE FROM recipe WHERE id = :id") suspend fun delete(id: Long)
     @Query("UPDATE recipe SET favorite = :favorite WHERE id = :id") suspend fun setFavorite(id: Long, favorite: Boolean)
     @Query("SELECT count(*) FROM recipe") suspend fun count(): Int
-    @Query("SELECT photo FROM recipe WHERE photo IS NOT NULL") suspend fun photos(): List<String>
+    /** Photos des recettes et du carnet. */
+    @Query("SELECT photo FROM recipe WHERE photo IS NOT NULL UNION SELECT photo FROM cooked WHERE photo IS NOT NULL") suspend fun photos(): List<String>
 
     @Query("DELETE FROM recipe_ingredient WHERE recipe_id = :id") suspend fun clearLines(id: Long)
     @Insert suspend fun insertLines(lines: List<RecipeIngredientEntity>)
@@ -45,6 +46,15 @@ interface PlanningDao {
     @Query("UPDATE planned_meal SET servings = :servings WHERE id = :id") suspend fun setServings(id: Long, servings: Int)
     @Query("DELETE FROM planned_meal WHERE id = :id") suspend fun delete(id: Long)
     @Query("SELECT * FROM planned_meal WHERE recipe_id = :recipeId") suspend fun ofRecipe(recipeId: Long): List<PlannedMealEntity>
+}
+
+@Dao
+interface JournalDao {
+    @Query("SELECT * FROM cooked WHERE recipe_id = :recipeId ORDER BY at DESC, id DESC") fun of(recipeId: Long): Flow<List<CookedEntity>>
+    @Query("SELECT * FROM cooked") fun all(): Flow<List<CookedEntity>>
+    @Query("SELECT * FROM cooked WHERE recipe_id = :recipeId") suspend fun ofNow(recipeId: Long): List<CookedEntity>
+    @Upsert suspend fun upsert(entries: List<CookedEntity>)
+    @Query("DELETE FROM cooked WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Dao
@@ -73,7 +83,7 @@ class Converters {
 @Database(
     entities = [
         RecipeEntity::class, IngredientEntity::class, RecipeIngredientEntity::class, TagEntity::class, RecipeTagEntity::class,
-        PlannedMealEntity::class, ShoppingItemEntity::class, ShoppingDishEntity::class,
+        PlannedMealEntity::class, ShoppingItemEntity::class, ShoppingDishEntity::class, CookedEntity::class,
     ],
     version = PopoteDatabase.VERSION,
 )
@@ -82,6 +92,7 @@ abstract class PopoteDatabase : RoomDatabase() {
     abstract fun recipes(): RecipeDao
     abstract fun planning(): PlanningDao
     abstract fun shopping(): ShoppingDao
+    abstract fun journal(): JournalDao
 
     companion object {
         const val NAME = "popote.db"

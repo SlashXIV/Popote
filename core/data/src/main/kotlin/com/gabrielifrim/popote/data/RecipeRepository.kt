@@ -11,8 +11,8 @@ import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Une recette supprimée et ses repas prévus, gardés le temps de pouvoir annuler. */
-data class DeletedRecipe(val recipe: Recipe, val meals: List<PlannedMealEntity>)
+/** Une recette supprimée, ses repas prévus et son carnet, gardés le temps de pouvoir annuler. */
+data class DeletedRecipe(val recipe: Recipe, val meals: List<PlannedMealEntity>, val journal: List<CookedEntity>)
 
 class RecipeRepository(private val db: PopoteDatabase, private val photosDir: File) {
     private val dao = db.recipes()
@@ -44,12 +44,13 @@ class RecipeRepository(private val db: PopoteDatabase, private val photosDir: Fi
 
     /** Supprime la recette et ses repas prévus. @return de quoi tout remettre avec [restore]. */
     suspend fun delete(recipe: Recipe): DeletedRecipe = db.withTransaction {
-        DeletedRecipe(recipe, db.planning().ofRecipe(recipe.id)).also { dao.delete(recipe.id) }
+        DeletedRecipe(recipe, db.planning().ofRecipe(recipe.id), db.journal().ofNow(recipe.id)).also { dao.delete(recipe.id) }
     }
 
     suspend fun restore(deleted: DeletedRecipe) = db.withTransaction {
         save(deleted.recipe)
         db.planning().insert(deleted.meals)
+        db.journal().upsert(deleted.journal)
     }
 
     /** Un ingrédient se retrouve sans casse ni accents ; son rayon suit la dernière saisie. */

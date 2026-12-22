@@ -277,12 +277,15 @@ class MigrationAndBackupTest {
         val day = LocalDate.of(2026, 12, 23)
         val id = repository.save(dish("Pain", IngredientLine("Farine", 500.0, "g", "Épicerie")).copy(favorite = true))
         planning.add(day, id, 3)
+        db.journal().upsert(listOf(CookedEntity(recipeId = id, at = 5, servings = 3, note = "Bon", photo = "recipe_c.jpg")))
         val recipe = repository.recipe(id).first()!!
         val deleted = repository.delete(recipe)
         assertThat(planning.meals(day, day).first()).isEmpty()
         repository.restore(deleted)
         assertThat(repository.recipe(id).first()).isEqualTo(recipe)
         assertThat(planning.meals(day, day).first().single().servings).isEqualTo(3)
+        assertThat(db.journal().of(id).first().single().note).isEqualTo("Bon")
+        assertThat(db.recipes().photos()).containsExactly("recipe_c.jpg") // la photo du carnet n'est pas orpheline
     }
 
     @Test

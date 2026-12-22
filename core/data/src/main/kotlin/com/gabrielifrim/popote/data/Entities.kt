@@ -70,6 +70,21 @@ data class PlannedMealEntity(
     val servings: Int,
 )
 
+/** Le carnet : un plat servi, à [at], avec une remarque et une photo si on veut. */
+@Entity(
+    tableName = "cooked",
+    foreignKeys = [ForeignKey(RecipeEntity::class, ["id"], ["recipe_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("recipe_id")],
+)
+data class CookedEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "recipe_id") val recipeId: Long,
+    val at: Long,
+    val servings: Int,
+    val note: String?,
+    val photo: String?,
+)
+
 /** Un plat dont les ingrédients sont dans la liste de courses ; [mealId] : le repas prévu d'où il vient. */
 @Entity(
     tableName = "shopping_dish",
