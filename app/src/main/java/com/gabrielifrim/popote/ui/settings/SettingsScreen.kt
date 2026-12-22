@@ -90,6 +90,7 @@ fun SettingsScreen(app: PopoteApp, onBack: () -> Unit, openImport: () -> Unit) {
             PopoteText(stringResource(R.string.ambiance_help), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
         }
         SwitchRow(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_help), settings.haptics, { app.settings.update { copy(haptics = it) } })
+        SwitchRow(stringResource(R.string.settings_web), stringResource(R.string.settings_web_help), settings.web, { app.settings.update { copy(web = it) } })
         Group(stringResource(R.string.settings_data)) {
             ActionRow(stringResource(if (busy) R.string.backup_running else R.string.backup_save), { if (!busy) save.launch("popote-${LocalDate.now()}.zip") }, help = stringResource(R.string.backup_save_help))
             ActionRow(stringResource(R.string.backup_restore), { if (!busy) open.launch(arrayOf("*/*")) }, help = stringResource(R.string.backup_restore_help))

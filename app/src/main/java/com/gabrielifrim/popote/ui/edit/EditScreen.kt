@@ -119,7 +119,9 @@ class EditViewModel(private val app: PopoteApp, private val id: Long) : ViewMode
         viewModelScope.launch {
             original = if (id == 0L) null else app.recipes.recipe(id).first()
             start = original?.toDraft() ?: Draft()
-            draft = start
+            // Une recette lue sur une page arrive remplie, mais pas encore enregistrée : quitter doit prévenir.
+            draft = if (id == 0L) app.draft?.toDraft() ?: start else start
+            app.draft = null
         }
     }
 

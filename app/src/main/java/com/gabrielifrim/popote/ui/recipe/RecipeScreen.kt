@@ -50,6 +50,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabrielifrim.popote.PopoteApp
 import com.gabrielifrim.popote.R
+import com.gabrielifrim.popote.data.CookedEntity
 import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.domain.QuantityFormat
 import com.gabrielifrim.popote.domain.Recipe
@@ -66,6 +67,7 @@ import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.Sheet
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.durationLabel
+import com.gabrielifrim.popote.ui.journal.dayLabel
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
 import com.gabrielifrim.popote.ui.motion.RollingDigits
@@ -83,6 +85,8 @@ class RecipeViewModel(private val app: PopoteApp, private val id: Long) : ViewMo
     val recipe = app.recipes.recipe(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val inShopping = app.shopping.dishes.map { dishes -> dishes.any { it.recipeId == id && it.mealId == null } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val journal = app.journal.of(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     fun shop(servings: Int) = viewModelScope.launch { app.shopping.setDish(id, servings) }
 
     /** Lancé dans la portée de l'app : l'écran se ferme pendant la suppression, et « Annuler » doit lui survivre. */
@@ -95,12 +99,13 @@ class RecipeViewModel(private val app: PopoteApp, private val id: Long) : ViewMo
 }
 
 @Composable
-fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Unit, onCook: (Int) -> Unit) {
+fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Unit, onCook: (Int) -> Unit, onTable: (Int) -> Unit, onJournal: () -> Unit) {
     val model = viewModel { RecipeViewModel(app, id) }
     val recipe = model.recipe.collectAsStateWithLifecycle().value ?: return
     val context = LocalContext.current
     val messages = LocalMessages.current
     val haptics = rememberHaptics()
+    val journal by model.journal.collectAsStateWithLifecycle()
     val inShopping by model.inShopping.collectAsStateWithLifecycle()
     var more by remember { mutableStateOf(false) }
     var servings by rememberSaveable(recipe.servings) { mutableIntStateOf(recipe.servings) }
@@ -113,6 +118,7 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Heading(recipe)
+                if (journal.isNotEmpty()) LastTime(journal, onJournal)
                 ServingsStepper(servings, { servings = it })
                 if (recipe.ingredients.isNotEmpty()) MiseEnPlace(recipe.ingredients, recipe.servings, servings)
                 if (recipe.steps.isNotEmpty()) Section(stringResource(R.string.recipe_steps)) { recipe.steps.forEachIndexed { i, step -> Step(i + 1, step) } }
@@ -120,7 +126,10 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
             }
         }
         if (recipe.steps.isNotEmpty()) Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp, vertical = 12.dp)) {
-            PopoteButton(stringResource(R.string.action_cook), { onCook(servings) }, Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PopoteButton(stringResource(R.string.recipe_table), { onTable(servings) }, Modifier.weight(1f), ButtonKind.SOFT)
+                PopoteButton(stringResource(R.string.action_cook), { onCook(servings) }, Modifier.weight(1.2f))
+            }
         }
         }
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.SpaceBetween) {
@@ -161,6 +170,14 @@ private fun Heading(recipe: Recipe) = Column(verticalArrangement = Arrangement.s
     )
     val details = (times + recipe.tags).joinToString(", ")
     if (details.isNotEmpty()) PopoteText(details, style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
+}
+
+/** Ce qu'on s'était dit la dernière fois, avant de recommencer. */
+@Composable
+private fun LastTime(journal: List<CookedEntity>, onOpen: () -> Unit) {
+    val last = journal.firstOrNull { it.note != null }
+    val title = pluralStringResource(R.plurals.journal_cooked, journal.size, journal.size)
+    ActionRow(title, onOpen, help = if (last != null) stringResource(R.string.journal_last_note, dayLabel(last.at), last.note!!) else stringResource(R.string.journal_last, dayLabel(journal.first().at)))
 }
 
 /** Portions : les chiffres roulent, TalkBack lit « 4 portions ». */

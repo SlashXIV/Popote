@@ -1,5 +1,6 @@
 package com.gabrielifrim.popote.ui
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -31,6 +32,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.gabrielifrim.popote.OpenCooking
 import com.gabrielifrim.popote.PopoteApp
+import com.gabrielifrim.popote.WebImporter
+import com.gabrielifrim.popote.domain.RecipeTextFormat
 import com.gabrielifrim.popote.ui.component.LocalMessages
 import com.gabrielifrim.popote.ui.component.MessageHost
 import com.gabrielifrim.popote.ui.component.Messages
@@ -40,11 +43,15 @@ import com.gabrielifrim.popote.ui.cookwith.CookWithScreen
 import com.gabrielifrim.popote.ui.edit.EditScreen
 import com.gabrielifrim.popote.ui.home.HomeScreen
 import com.gabrielifrim.popote.ui.imports.ImportScreen
+import com.gabrielifrim.popote.ui.journal.JournalScreen
+import com.gabrielifrim.popote.ui.journal.ServedScreen
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
 import com.gabrielifrim.popote.ui.recipe.RecipeScreen
 import com.gabrielifrim.popote.ui.settings.SettingsScreen
 import com.gabrielifrim.popote.ui.shopping.ShoppingScreen
+import com.gabrielifrim.popote.ui.table.AtTableScreen
+import com.gabrielifrim.popote.ui.web.WebImportScreen
 import com.gabrielifrim.popote.ui.week.WeekScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -70,15 +77,16 @@ fun Modifier.sharedCover(recipeId: Long): Modifier {
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun PopoteNavigation(app: PopoteApp, opened: MutableStateFlow<OpenCooking?>) {
+fun PopoteNavigation(app: PopoteApp, opened: MutableStateFlow<OpenCooking?>, shared: MutableStateFlow<String?>) {
     val nav = rememberNavController()
     val open by opened.collectAsStateWithLifecycle()
+    val received by shared.collectAsStateWithLifecycle()
     val level = LocalMotionLevel.current
     val fade = if (level.animates) (if (level.decorative) Motion.TRANSITION_MS else Motion.CALM_MS) else 0
     val messages = remember { Messages(app.scope) }
     SharedTransitionLayout {
-        val shared = this
-        Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalShared provides shared, LocalMessages provides messages) {
+        val transitions = this
+        Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalShared provides transitions, LocalMessages provides messages) {
             NavHost(nav, startDestination = "home", enterTransition = { fadeIn(tween(fade)) }, exitTransition = { fadeOut(tween(fade)) }) {
                 val recipe: (Long) -> Unit = { nav.navigate("recipe/$it") }
                 val back: () -> Unit = { nav.popBackStack() }
@@ -93,19 +101,36 @@ fun PopoteNavigation(app: PopoteApp, opened: MutableStateFlow<OpenCooking?>) {
                 composable("cookwith") { CompositionLocalProvider(LocalScreen provides this) { CookWithScreen(app, back, recipe) } }
                 composable("settings") { SettingsScreen(app, back, openImport = { nav.navigate("import") }) }
                 composable("import") { ImportScreen(app, back) }
+                composable("web?text={text}", listOf(navArgument("text") { defaultValue = "" })) { entry ->
+                    WebImportScreen(app, entry.arguments?.getString("text").orEmpty(), back, onReview = { app.draft = it; nav.navigate("edit/0") { popUpTo(entry.destination.id) { inclusive = true } } }, onPaste = { nav.navigate("import") { popUpTo(entry.destination.id) { inclusive = true } } })
+                }
+                composable("served/{id}/{servings}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType })) { entry ->
+                    ServedScreen(app, entry.arguments!!.getLong("id"), entry.arguments!!.getInt("servings"), back)
+                }
+                composable("journal/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> JournalScreen(app, entry.arguments!!.getLong("id"), back) }
+                composable("table/{id}/{servings}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType })) { entry ->
+                    AtTableScreen(app, entry.arguments!!.getLong("id"), entry.arguments!!.getInt("servings"), back, cook = { id, servings, step -> nav.navigate("cook/$id/$servings/$step") })
+                }
                 composable("edit/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> EditScreen(app, entry.arguments!!.getLong("id"), back) }
                 composable("cook/{id}/{servings}/{step}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType }, navArgument("step") { type = NavType.IntType })) { entry ->
                     val args = entry.arguments!!
-                    CookScreen(app, args.getLong("id"), args.getInt("servings"), args.getInt("step"), onExit = back, onServed = back)
+                    CookScreen(app, args.getLong("id"), args.getInt("servings"), args.getInt("step"), onExit = back, onServed = { nav.navigate("served/${args.getLong("id")}/${args.getInt("servings")}") { popUpTo(entry.destination.id) { inclusive = true } } })
                 }
                 composable("recipe/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     CompositionLocalProvider(LocalScreen provides this) { val id = entry.arguments!!.getLong("id")
-                        RecipeScreen(app, id, back, onEdit = { nav.navigate("edit/$id") }, onCook = { cook(id, it) })
+                        RecipeScreen(app, id, back, onEdit = { nav.navigate("edit/$id") }, onCook = { cook(id, it) }, onTable = { nav.navigate("table/$id/$it") }, onJournal = { nav.navigate("journal/$id") })
                     }
                 }
             }
             // Le graphe existe à partir d'ici : une notification de minuteur peut ouvrir son étape.
             LaunchedEffect(open) { open?.let { nav.navigate("cook/${it.recipeId}/${it.servings}/${it.step}") { launchSingleTop = true }; opened.value = null } }
+            LaunchedEffect(received) {
+                received?.let { text ->
+                    // Un lien se lit sur sa page ; un texte au format de Popote va droit à l'import.
+                    if (WebImporter.linkIn(text) != null && RecipeTextFormat.parseMany(text).isEmpty()) nav.navigate("web?text=${Uri.encode(text)}") else { app.sharedText = text; nav.navigate("import") }
+                    shared.value = null
+                }
+            }
             // Au-dessus des onglets et des boutons du bas.
             MessageHost(messages, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 72.dp))
         } }

@@ -167,6 +167,7 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
 
     if (adding) Sheet(stringResource(R.string.add_title), { adding = false }) {
         ActionRow(stringResource(R.string.add_write), { adding = false; open("edit/0") }, help = stringResource(R.string.add_write_help))
+        ActionRow(stringResource(R.string.add_link), { adding = false; open("web") }, help = stringResource(R.string.add_link_help))
         ActionRow(stringResource(R.string.add_paste), { adding = false; open("import") }, help = stringResource(R.string.add_paste_help))
     }
     if (sorting) Sheet(stringResource(R.string.sort_title), { sorting = false }) { close ->

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +88,8 @@ fun ImportScreen(app: PopoteApp, onBack: () -> Unit) {
     val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
     val tags by model.tags.collectAsStateWithLifecycle(emptyList())
-    var text by rememberSaveable { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf(app.sharedText.orEmpty()) }
+    LaunchedEffect(Unit) { if (app.sharedText != null) { model.read(text); app.sharedText = null } }
     val instructions = aiInstructions(tags) + "\n" + stringResource(R.string.ai_ask_many)
     val copied = stringResource(R.string.ai_copied)
     val candidates = model.candidates

@@ -35,8 +35,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
     private val opened = MutableStateFlow<OpenCooking?>(null)
+    private val shared = MutableStateFlow<String?>(null)
 
     private fun read(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_SEND) {
+            shared.value = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+            intent.action = null
+        }
         if (intent?.action != OPEN_COOKING) return
         opened.value = OpenCooking(intent.getLongExtra(RECIPE, 0), intent.getIntExtra(SERVINGS, 1), intent.getIntExtra(STEP, 0))
         intent.action = null // une rotation ne rouvre pas la cuisson
@@ -70,7 +75,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(PopoteTheme.colors.background)) {
                         when (startup) {
                             Startup.LOADING -> Unit
-                            Startup.READY -> PopoteNavigation(app, opened)
+                            Startup.READY -> PopoteNavigation(app, opened, shared)
                             Startup.FAILED -> StartFailed(app::start)
                         }
                     }

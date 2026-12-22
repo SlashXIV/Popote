@@ -1,0 +1,47 @@
+package com.gabrielifrim.popote
+
+import com.gabrielifrim.popote.timer.KitchenTimer
+import com.gabrielifrim.popote.timer.decodeTimer
+import com.gabrielifrim.popote.timer.encode
+import com.gabrielifrim.popote.ui.drawing.Looks
+import com.gabrielifrim.popote.ui.drawing.Shape
+import com.gabrielifrim.popote.ui.motion.MotionLevel
+import com.gabrielifrim.popote.ui.motion.motionLevelOf
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import org.junit.Test
+
+class AppLogicTest {
+    @Test
+    fun un_minuteur_se_relit_apres_un_redemarrage() {
+        val timer = KitchenTimer(3, "Tarte | four\nbas", endsAt = 100_000, totalSeconds = 90, recipeId = 7, servings = 4, step = 2)
+        assertThat(decodeTimer(timer.encode())).isEqualTo(timer.copy(label = "Tarte | four bas"))
+        for (broken in listOf("", "1|2", "a|b|c|d|e|f|g")) assertThat(decodeTimer(broken)).isNull()
+    }
+
+    @Test
+    fun le_temps_restant_suit_l_heure_de_fin() {
+        val timer = KitchenTimer(1, "", endsAt = 100_000, totalSeconds = 90, recipeId = 1, servings = 1, step = 0)
+        assertThat(listOf(10_000L, 10_001L, 99_001L, 100_000L, 500_000L).map(timer::remaining)).containsExactly(90, 90, 1, 0, 0).inOrder()
+    }
+
+    @Test
+    fun supprimer_les_animations_gagne_toujours() {
+        assertThat(motionLevelOf(0f, calm = false)).isEqualTo(MotionLevel.NONE)
+        assertThat(motionLevelOf(0f, calm = true)).isEqualTo(MotionLevel.NONE)
+        assertThat(motionLevelOf(1f, calm = true)).isEqualTo(MotionLevel.REDUCED)
+        assertThat(motionLevelOf(1f, calm = false)).isEqualTo(MotionLevel.FULL)
+    }
+
+    @Test
+    fun chaque_ingredient_a_son_aspect() {
+        val cases = mapOf(
+            "Lait de coco (boîte)" to "Lait de coco", "Pommes de terre" to "Pommes de terre", "Pomme" to "Pommes", "2 tomates cerises" to "Tomate", "Blancs de poulet" to "Poulet",
+            "Volaille" to "Poulet", "Ail" to "Ail", "Œufs" to "Œufs", "Oeuf" to "Œufs", "Riz arborio" to "Riz rond", "Haricots verts" to "Haricots verts", "Sucre roux" to "Cassonade", "Pavé de saumon" to "Saumon", "Pâte brisée" to "Pain",
+        )
+        for ((name, look) in cases) assertWithMessage(name).that(Looks.of(name, null).seed).isEqualTo(look)
+        // Inconnu : l'aspect de son rayon, avec son propre nom pour graine.
+        assertThat(Looks.of("Zorglub", "Crèmerie").shape).isEqualTo(Shape.LIQUID)
+        assertThat(Looks.of("Zorglub", "Crèmerie").seed).isEqualTo("Zorglub")
+    }
+}

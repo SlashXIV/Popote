@@ -8,6 +8,8 @@ import com.gabrielifrim.popote.data.Popote1Import
 import com.gabrielifrim.popote.data.PopoteDatabase
 import com.gabrielifrim.popote.data.RecipeRepository
 import com.gabrielifrim.popote.data.ShoppingRepository
+import com.gabrielifrim.popote.domain.Recipe
+import com.gabrielifrim.popote.plan.MealPlans
 import com.gabrielifrim.popote.timer.Timers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -25,7 +27,15 @@ class PopoteApp : Application() {
     val shopping by lazy { ShoppingRepository(database) }
     val backup by lazy { BackupArchive(this, database, filesDir) }
     val photos by lazy { PhotoStore(this) }
+    val journal by lazy { database.journal() }
     val timers by lazy { Timers(this) }
+    val plans by lazy { MealPlans(this) }
+
+    /** Recette lue sur une page, en route vers le formulaire. */
+    var draft: Recipe? = null
+
+    /** Texte partagé vers Popote, en route vers l'import. */
+    var sharedText: String? = null
     val settings by lazy { SettingsStore(this) }
 
     /** Pour ce qui doit finir même si l'écran se ferme. */
