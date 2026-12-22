@@ -10,10 +10,14 @@ data class TimedStep(val step: Int, val text: String, val minutes: Int, val hand
 data class Slot(val dish: Int, val step: TimedStep, val start: Int, val end: Int)
 
 object Scheduler {
-    private val WAITING = listOf(
-        "four", "enfourn", "mijot", "repos", "refriger", "frais", "refroid", "congel", "marin", "macer", "lever", "pousser", "bouill", "laisser", "infus", "tremper", "cuire", "cuisson", "feu doux", "couvert",
-    )
-    private val BUSY = listOf("remuant", "melang", "fouett", "petri", "revenir", "dorer", "saisir", "batt", "tourner", "surveill")
+    // Mots entiers, sur un texte sans accents : « bouillon », « tournesol » et « enlever » ne disent rien de l'attente.
+    private val ALONE = Regex("""\b(four|enfourn\w*|repos\w*|refriger\w*|frigo|au frais|refroid\w*|congel\w*|marin(er|ez)|macer\w*|lever|pousser|infus\w*|tremp(er|ez))\b""")
+    private val BUSY = Regex("""\b(remuant|melang\w*|fouett\w*|petri\w*|revenir|dorer|saisir|batt\w*|tourn(er|ez|ant)|surveill\w*)\b""")
+    private val SIMMER = Regex("""\b(mijot\w*|bouill(ir|ant|ante)|laiss\w*|cuire|cuisez|cuisson|feu doux|couvert)\b""")
+    private val UNTIMED_WAIT = Regex("""\b(four|enfourn\w*|mijot\w*)\b""")
+    private val PREHEAT = Regex("""prechauff|(allumer|chauffer) le four""")
+    private val OUT_OF_OVEN = Regex("""\b(sort|retir)\w*( \w+){0,3} du four\b""")
+    private val CLAUSE_END = Regex("""[,;:.](?!\s*en\b)|\bpuis\b""")
     private const val DEFAULT_MINUTES = 3
 
     /** Les étapes d'une recette avec leur durée : lue dans le texte, sinon déduite des temps de la recette. */
@@ -21,10 +25,10 @@ object Scheduler {
         class Raw(val text: String, val minutes: Int?, val waiting: Boolean)
         val raw = recipe.steps.map { text ->
             val minutes = StepReader.durations(text).sumOf { it.seconds }.takeIf { it > 0 }?.let { (it + 59) / 60 }
-            val plain = fold(text)
+            val plain = plain(text)
             // Allumer le four ne prend qu'une minute, et il chauffe pendant la suite.
-            if ("prechauff" in plain) Raw(text, 1, waiting = false)
-            else Raw(text, minutes, waiting = WAITING.any { it in plain } && BUSY.none { it in plain } && (minutes != null || "four" in plain || "enfourn" in plain || "mijot" in plain))
+            if (PREHEAT in plain && "enfourn" !in plain) Raw(text, 1, waiting = false)
+            else Raw(text, minutes, waiting = waits(text) && (minutes != null || UNTIMED_WAIT in plain))
         }
         fun share(waiting: Boolean, total: Int?): Int {
             val unknown = raw.count { it.waiting == waiting && it.minutes == null }.takeIf { it > 0 } ?: return 0
@@ -34,6 +38,22 @@ object Scheduler {
         val busyShare = share(waiting = false, recipe.prepMinutes)
         val waitShare = share(waiting = true, recipe.cookMinutes)
         return raw.mapIndexed { i, r -> TimedStep(i, r.text, r.minutes ?: if (r.waiting) waitShare else busyShare, handsOn = !r.waiting, estimated = r.minutes == null) }
+    }
+
+    private fun plain(text: String) = fold(text).replace(OUT_OF_OVEN, "")
+
+    /**
+     * L'étape se passe-t-elle du cuisinier ? Le bout de phrase qui porte la plus longue durée décide : « Mélanger, puis
+     * enfourner 40 min » cuit tout seul.
+     *
+     * shortcut: une étape à deux durées reçoit un seul verdict, à découper si « pétrir 10 min, laisser lever 1 h » gêne.
+     */
+    private fun waits(text: String): Boolean {
+        fun verdict(part: String) = plain(part).let { if (ALONE in it) true else if (BUSY in it) false else if (SIMMER in it) true else null }
+        val longest = StepReader.durations(text).maxByOrNull { it.seconds }?.range ?: return verdict(text) ?: false
+        val start = CLAUSE_END.findAll(text).lastOrNull { it.range.last < longest.first }?.let { it.range.last + 1 } ?: 0
+        val end = CLAUSE_END.find(text, longest.last + 1)?.range?.first ?: text.length
+        return verdict(text.substring(start, end)) ?: verdict(text) ?: false
     }
 
     /**

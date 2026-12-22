@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,7 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -198,6 +199,8 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
     val rows = state.slots // une cuisson aussi se lance : elle a sa ligne, et sa barre dit combien de temps elle dure
     // Chaque ligne dure jusqu'à la suivante : plus haute si l'attente est longue, sans devenir un désert.
     val heights = rows.mapIndexed { i, slot -> (((rows.getOrNull(i + 1)?.start ?: slot.end) - slot.start) * 3.4f).coerceIn(62f, 130f).dp }
+    // La hauteur réelle : un texte sur trois lignes dépasse la hauteur prévue, et les barres doivent suivre les lignes.
+    val measured = remember { mutableStateMapOf<Int, Int>() }
     val lanes = remember(alone) { lanes(alone) }
     val laneCount = (lanes.values.maxOrNull() ?: -1) + 1
 
@@ -207,7 +210,7 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
                 val past = state.following && slot.end * MINUTE <= now
                 val on = state.following && slot === current
                 val color = dishColors[slot.dish % dishColors.size]
-                Row(Modifier.fillMaxWidth().heightIn(min = heights[i]).padding(bottom = 6.dp), Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().onSizeChanged { measured[i] = it.height }.heightIn(min = heights[i]).padding(bottom = 6.dp), Arrangement.spacedBy(10.dp)) {
                     PopoteText(clock(slot.start * MINUTE), Modifier.widthIn(min = 44.dp).padding(top = 10.dp), PopoteTheme.type.quantity, if (on) colors.accent else colors.mute)
                     val shape = RoundedCornerShape(14.dp)
                     Column(
@@ -226,19 +229,19 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
                 PopoteText(stringResource(R.string.cook_serve), style = PopoteTheme.type.section, color = colors.accent)
             }
         }
-        if (LocalDensity.current.fontScale <= 1.4f && laneCount > 0) Lanes(rows, heights, alone, lanes, laneCount, dishColors, state)
+        if (LocalDensity.current.fontScale <= 1.4f && laneCount > 0) Lanes(rows, List(rows.size) { measured[it] ?: 0 }, alone, lanes, laneCount, dishColors, state)
     }
 }
 
 /** Les cuissons et repos en barres verticales, alignées sur les lignes de gauche. */
 @Composable
-private fun Lanes(rows: List<Slot>, heights: List<Dp>, alone: List<Slot>, lanes: Map<Slot, Int>, count: Int, dishColors: List<Color>, state: TableState) {
+private fun Lanes(rows: List<Slot>, heights: List<Int>, alone: List<Slot>, lanes: Map<Slot, Int>, count: Int, dishColors: List<Color>, state: TableState) {
     val measurer = rememberTextMeasurer()
     val style = PopoteTheme.type.label
     val spoken = alone.map { stringResource(R.string.table_alone_spoken, clock(it.start * MINUTE), clock(it.end * MINUTE), it.step.text) }.joinToString(". ")
-    val total = heights.fold(0.dp) { a, b -> a + b }
+    val total = with(LocalDensity.current) { heights.sum().toDp() }
     Canvas(Modifier.padding(start = 8.dp).width((count * 32).dp).height(total + 24.dp).semantics { contentDescription = spoken }) {
-        val tops = heights.runningFold(0f) { y, h -> y + h.toPx() }
+        val tops = heights.runningFold(0f) { y, h -> y + h }
         // De l'heure à la hauteur : linéaire entre deux lignes.
         fun y(minute: Int): Float {
             val i = rows.indexOfLast { it.start <= minute }
@@ -255,7 +258,7 @@ private fun Lanes(rows: List<Slot>, heights: List<Dp>, alone: List<Slot>, lanes:
             drawRoundRect(color.copy(alpha = .14f), Offset(x, top), size, CornerRadius(10.dp.toPx()))
             drawRoundRect(color, Offset(x, top), size, CornerRadius(10.dp.toPx()), Stroke(2.dp.toPx()))
             val text = measurer.measure(slot.step.text, style, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (size.height - 14.dp.toPx()).toInt().coerceAtLeast(1)))
-            if (size.height > 44.dp.toPx()) clipRect(x, top, x + size.width, top + size.height) {
+            if (size.height > 110.dp.toPx()) clipRect(x, top, x + size.width, top + size.height) {
                 rotate(90f, Offset(x + size.width / 2, top + 8.dp.toPx())) { drawText(text, color, Offset(x + size.width / 2, top + 8.dp.toPx() - text.size.height / 2f)) }
             }
         }

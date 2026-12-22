@@ -21,6 +21,18 @@ class SchedulerTest {
         assertThat(Scheduler.time(recipe(10, 15, "Préchauffer le four à 200 °C.", "Couper.", "Cuire 15 minutes.")).map { it.minutes to it.handsOn }).containsExactly(1 to true, 9 to true, 15 to false).inOrder()
     }
 
+    @Test fun `ce qui cuit tout seul se lit dans le bout de phrase qui porte la duree`() {
+        fun alone(step: String) = !Scheduler.time(recipe(10, 30, step)).single().handsOn
+        for (step in listOf(
+            "Mélanger, puis enfourner 40 min.", "Mélanger et laisser reposer 30 min au frais.", "Préchauffer le four à 180 °C et enfourner 30 minutes.",
+            "Laisser dorer 20 minutes au four.", "Plonger les pâtes 8 minutes dans l'eau bouillante.", "Laisser mijoter 20 minutes à feu doux.", "Enfourner.",
+        )) assertWithMessage(step).that(alone(step)).isTrue()
+        for (step in listOf(
+            "Verser le bouillon louche par louche pendant 18 minutes.", "Cuire 10 minutes, en remuant.", "Griller 5 minutes dans l'huile de tournesol.",
+            "Enlever la peau 5 minutes.", "Sortir le plat du four et servir.", "Mélanger, laisser le beurre de côté.", "Allumer le four à 200 °C.",
+        )) assertWithMessage(step).that(alone(step)).isFalse()
+    }
+
     private fun step(minutes: Int, handsOn: Boolean, index: Int = 0) = TimedStep(index, "", minutes, handsOn, false)
 
     @Test

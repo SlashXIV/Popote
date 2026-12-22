@@ -25,6 +25,12 @@ data class Cue(val at: Long, val dish: String, val text: String, val recipeId: L
 
 data class MealPlan(val serveAt: Long, val dishes: List<PlannedDish>)
 
+/** Les gestes à annoncer à [now] : tous ceux de la même minute, car on lance un four pendant qu'on émince. */
+internal fun due(cues: List<Cue>, now: Long): List<Cue> {
+    val last = cues.lastOrNull { it.at <= now + 1_000 && it.at > now - 10 * 60_000 } ?: return emptyList()
+    return cues.filter { it.at == last.at }
+}
+
 /** Le menu suivi en ce moment, et les rappels « c'est l'heure de… » qui vont avec. */
 class MealPlans(private val context: Context) {
     private val prefs = context.getSharedPreferences("menu", Context.MODE_PRIVATE)
@@ -73,12 +79,14 @@ class MealPlans(private val context: Context) {
     fun announce() {
         val now = System.currentTimeMillis()
         val manager = NotificationManagerCompat.from(context)
-        cues().lastOrNull { it.at <= now + 1_000 && it.at > now - 10 * 60_000 }?.let { cue ->
+        val due = due(cues(), now)
+        due.firstOrNull()?.let { cue ->
             manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.channel_plan), NotificationManager.IMPORTANCE_HIGH))
             val open = Intent(context, MainActivity::class.java).setAction(MainActivity.OPEN_COOKING).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.RECIPE, cue.recipeId).putExtra(MainActivity.SERVINGS, cue.servings).putExtra(MainActivity.STEP, cue.step)
             val notification = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification).setColor(0xFF7A2F6B.toInt())
-                .setContentTitle(cue.text).setContentText(cue.dish).setStyle(NotificationCompat.BigTextStyle().bigText(cue.dish)).setCategory(NotificationCompat.CATEGORY_REMINDER).setAutoCancel(true)
+                .setContentTitle(cue.text).setContentText(cue.dish)
+                .setStyle(NotificationCompat.BigTextStyle().bigText((listOf(cue.dish) + due.drop(1).map { "${it.text}\n${it.dish}" }).joinToString("\n\n"))).setCategory(NotificationCompat.CATEGORY_REMINDER).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(context, NOTIFICATION, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
             if (manager.areNotificationsEnabled()) manager.notify(NOTIFICATION, notification)
         }

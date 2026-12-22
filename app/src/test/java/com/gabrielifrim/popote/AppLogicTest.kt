@@ -1,5 +1,7 @@
 package com.gabrielifrim.popote
 
+import com.gabrielifrim.popote.plan.Cue
+import com.gabrielifrim.popote.plan.due
 import com.gabrielifrim.popote.timer.KitchenTimer
 import com.gabrielifrim.popote.timer.decodeTimer
 import com.gabrielifrim.popote.timer.encode
@@ -23,6 +25,14 @@ class AppLogicTest {
     fun le_temps_restant_suit_l_heure_de_fin() {
         val timer = KitchenTimer(1, "", endsAt = 100_000, totalSeconds = 90, recipeId = 1, servings = 1, step = 0)
         assertThat(listOf(10_000L, 10_001L, 99_001L, 100_000L, 500_000L).map(timer::remaining)).containsExactly(90, 90, 1, 0, 0).inOrder()
+    }
+
+    @Test
+    fun deux_gestes_a_la_meme_minute_sont_annonces_ensemble() {
+        fun cue(at: Long, text: String) = Cue(at, "Tarte", text, 1, 4, 0)
+        val cues = listOf(cue(0, "Étaler"), cue(3_600_000, "Enfourner"), cue(3_600_000, "Émincer"), cue(4_000_000, "Servir"))
+        assertThat(due(cues, 3_600_500).map { it.text }).containsExactly("Enfourner", "Émincer").inOrder()
+        assertThat(due(cues, 3_000_000)).isEmpty() // un rappel vieux de plus de dix minutes ne sert plus
     }
 
     @Test
