@@ -48,11 +48,13 @@
 **Popote 2.0 : réécriture en Kotlin / Compose** (décision du 22/12/2026 ; l'objectif « apprendre
 .NET » s'arrête là, la version MAUI reste dans l'historique)
 - [x] **J0, 1.5.1** (code 7) : branche `correctif/1.5.1`, 119 tests verts, build Debug sans
-  avertissement. **Reste** : passage sur émulateur, puis tag, push, Release et installation sur le
-  téléphone (accord de l'auteur). À livrer avant la 2.0 : sa sauvegarde est le filet de la migration.
-- [ ] **J1, planche** : https://claude.ai/artifact/Jkm6X3xogFYznAtRTs9G2t — **en attente de
-  validation, aucun code d'interface avant**. Source dans `.claude/outils/planche2/` ; `dessin.js`
-  est le moteur de dessin des bols et des couvertures, à porter en Compose.
+  avertissement, vérifiée sur émulateur (recherche, étapes, minuteur de 90 min, courses de la
+  semaine, archive avec photo WebP). **Reste** : tag, push, Release et installation sur le téléphone
+  (accord de l'auteur). À livrer avant la 2.0 : sa sauvegarde est le filet de la migration.
+- [x] **J1, planche** : https://claude.ai/artifact/Jkm6X3xogFYznAtRTs9G2t — validée le 22/12/2026 :
+  **accueil A** (le plat du soir en grand), couvertures dessinées, mise en place **en bols**, « À table
+  à… » en **bouton** de la recette. Source dans `.claude/outils/planche2/` ; `dessin.js` est le moteur
+  de dessin des bols et des couvertures, à porter en Compose.
 - [ ] **J2, socle et données** : branche `refonte/compose`, `:core:domain`, base Room neuve, reprise
   de `recettes.db3` au premier lancement sans jamais modifier l'ancien fichier.
 - [ ] **J3, écrans actuels** ; [ ] **J4, cuisine et minuteurs → 2.0.0** ; [ ] **J5, import par
