@@ -41,6 +41,10 @@ public static class QuantityFormat
         return u.Length == 0 ? Number(quantity) : $"{Number(quantity)} {u}";
     }
 
+    // Décompte du minuteur : « 04:59 », « 1:30:00 » à partir d'une heure.
+    public static string Countdown(int seconds)
+        => TimeSpan.FromSeconds(seconds).ToString(seconds >= 3600 ? @"h\:mm\:ss" : @"mm\:ss", CultureInfo.InvariantCulture);
+
     // « 200 grammes », « 4 pièces » : pour une description TalkBack.
     public static string SpokenLabel(double quantity, string? unit)
     {

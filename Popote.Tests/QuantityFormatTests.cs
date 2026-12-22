@@ -25,6 +25,14 @@ public class QuantityFormatTests
     public void Quantite_nulle_n_affiche_rien() => Assert.Equal(string.Empty, QuantityFormat.Label(0, "g"));
 
     [Theory]
+    [InlineData(299, "04:59")]
+    [InlineData(3599, "59:59")]
+    [InlineData(3600, "1:00:00")]
+    [InlineData(5400, "1:30:00")]   // s'affichait « 30:00 »
+    public void Decompte_garde_les_heures(int seconds, string expected)
+        => Assert.Equal(expected, QuantityFormat.Countdown(seconds));
+
+    [Theory]
     [InlineData(200, "g", "200 grammes")]
     [InlineData(1, "g", "1 gramme")]
     [InlineData(50, "cl", "50 centilitres")]

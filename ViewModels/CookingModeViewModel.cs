@@ -153,7 +153,7 @@ public partial class CookingModeViewModel : ObservableObject
     }
 
     private void UpdateTimerDisplay()
-        => TimerDisplay = TimeSpan.FromSeconds(_remainingSeconds).ToString(@"mm\:ss");
+        => TimerDisplay = QuantityFormat.Countdown(_remainingSeconds);
 }
 
 // Bol de progression d'une étape en mode cuisson.
