@@ -1,0 +1,42 @@
+package com.gabrielifrim.popote
+
+import android.app.Application
+import android.util.Log
+import com.gabrielifrim.popote.data.Popote1Import
+import com.gabrielifrim.popote.data.PopoteDatabase
+import com.gabrielifrim.popote.data.RecipeRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+enum class Startup { LOADING, READY, FAILED }
+
+/** Tient ce que toute l'app partage : la base, les recettes, les réglages. */
+class PopoteApp : Application() {
+    val database by lazy { PopoteDatabase.open(this) }
+    val recipes by lazy { RecipeRepository(database, filesDir) }
+    val settings by lazy { SettingsStore(this) }
+
+    private val scope = MainScope()
+    private val state = MutableStateFlow(Startup.LOADING)
+    val startup: StateFlow<Startup> = state
+
+    override fun onCreate() {
+        super.onCreate()
+        start()
+    }
+
+    /** Reprend les recettes de la 1.x avant d'ouvrir l'app. En cas d'échec, l'ancienne base reste intacte et on peut réessayer. */
+    fun start() {
+        state.value = Startup.LOADING
+        scope.launch(Dispatchers.IO) {
+            state.value = runCatching { Popote1Import(this@PopoteApp, database, filesDir).runOnce() }
+                .onFailure { Log.e("Popote", "Reprise de la 1.x impossible", it) }
+                .fold({ Startup.READY }, { Startup.FAILED })
+            // Seulement une fois les recettes reprises : avant, toutes les photos sembleraient orphelines.
+            if (state.value == Startup.READY) recipes.deleteOrphanPhotos()
+        }
+    }
+}

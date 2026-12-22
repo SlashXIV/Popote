@@ -1,0 +1,186 @@
+package com.gabrielifrim.popote.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gabrielifrim.popote.PopoteApp
+import com.gabrielifrim.popote.R
+import com.gabrielifrim.popote.domain.Recipe
+import com.gabrielifrim.popote.domain.browse
+import com.gabrielifrim.popote.ui.component.EmptyBowl
+import com.gabrielifrim.popote.ui.component.Chip
+import com.gabrielifrim.popote.ui.component.Glyph
+import com.gabrielifrim.popote.ui.component.Icon
+import com.gabrielifrim.popote.ui.component.IconAction
+import com.gabrielifrim.popote.ui.component.PageHeader
+import com.gabrielifrim.popote.ui.component.PopoteButton
+import com.gabrielifrim.popote.ui.component.PopoteText
+import com.gabrielifrim.popote.ui.component.RecipePicture
+import com.gabrielifrim.popote.ui.component.SearchField
+import com.gabrielifrim.popote.ui.durationLabel
+import com.gabrielifrim.popote.ui.servingsLabel
+import com.gabrielifrim.popote.ui.sharedCover
+import com.gabrielifrim.popote.ui.theme.PopoteTheme
+import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+data class Filter(val searching: Boolean = false, val search: String = "", val favorites: Boolean = false, val tags: Set<String> = emptySet()) {
+    val active get() = searching || favorites || tags.isNotEmpty()
+}
+
+/** Le plat mis en avant : prévu ce soir ([servings] connu), ou un favori proposé quand rien n'est prévu. */
+data class Tonight(val recipe: Recipe, val servings: Int?)
+
+data class HomeState(val total: Int, val recipes: List<Recipe>, val tonight: Tonight?, val tags: List<String>, val filter: Filter)
+
+class HomeViewModel(app: PopoteApp) : ViewModel() {
+    val filter = MutableStateFlow(Filter())
+    private val today = LocalDate.now()
+
+    val state = combine(app.recipes.recipes, app.recipes.tags, app.database.planning().meals(today, today), filter) { all, tags, meals, filter ->
+        val planned = meals.firstNotNullOfOrNull { meal -> all.find { it.id == meal.recipeId }?.let { Tonight(it, meal.servings) } }
+        val favorites = all.filter { it.favorite }.sortedBy { it.id }
+        // Un favori différent chaque jour, le même toute la journée.
+        val idea = favorites.getOrNull(if (favorites.isEmpty()) 0 else (today.toEpochDay() % favorites.size).toInt())?.let { Tonight(it, null) }
+        HomeState(
+            total = all.size,
+            recipes = browse(all, filter.search, filter.tags).filter { !filter.favorites || it.favorite },
+            tonight = if (filter.active) null else planned ?: idea,
+            tags = tags.filter { tag -> all.any { tag in it.tags } },
+            filter = filter,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}
+
+@Composable
+fun HomeScreen(app: PopoteApp, openRecipe: (Long) -> Unit) {
+    val model = viewModel { HomeViewModel(app) }
+    val state = model.state.collectAsStateWithLifecycle().value ?: return
+    val filter = state.filter
+    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val direction = LocalLayoutDirection.current
+    LazyVerticalGrid(
+        GridCells.Adaptive(150.dp),
+        Modifier.fillMaxSize().background(PopoteTheme.colors.background),
+        contentPadding = PaddingValues(
+            start = 20.dp + insets.calculateLeftPadding(direction), end = 20.dp + insets.calculateRightPadding(direction),
+            top = insets.calculateTopPadding() + 8.dp, bottom = insets.calculateBottomPadding() + 24.dp,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        fun wide(key: String, content: @Composable () -> Unit) = item(key, { GridItemSpan(maxLineSpan) }) { content() }
+
+        wide("titre") {
+            PageHeader(stringResource(R.string.home_title)) {
+                val label = stringResource(if (filter.searching) R.string.action_close_search else R.string.action_search)
+                IconAction(if (filter.searching) Glyph.CLOSE else Glyph.SEARCH, label, { model.filter.value = filter.copy(searching = !filter.searching, search = "") })
+            }
+        }
+        if (filter.searching) wide("recherche") {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            SearchField(filter.search, { model.filter.value = filter.copy(search = it) }, stringResource(R.string.home_search_hint), Modifier.focusRequester(focus))
+        }
+        state.tonight?.let { tonight -> wide("ce soir") { TonightCard(tonight, openRecipe) } }
+        if (state.total > 0) wide("filtres") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(stringResource(R.string.home_favorites), filter.favorites, { model.filter.value = filter.copy(favorites = it) })
+                for (tag in state.tags) Chip(tag, tag in filter.tags, { on -> model.filter.value = filter.copy(tags = if (on) filter.tags + tag else filter.tags - tag) })
+            }
+        }
+        if (state.recipes.isEmpty()) wide("vide") {
+            val none = state.total == 0
+            Empty(stringResource(if (none) R.string.home_empty_title else R.string.home_no_match_title), stringResource(if (none) R.string.home_empty_text else R.string.home_no_match_text))
+        }
+        items(state.recipes, key = { it.id }) { recipe ->
+            // La couverture du plat du soir est déjà à l'écran : deux éléments partagés de même clé se gêneraient.
+            RecipeCard(recipe, shared = recipe.id != state.tonight?.recipe?.id, onClick = { openRecipe(recipe.id) })
+        }
+    }
+}
+
+@Composable
+private fun TonightCard(tonight: Tonight, openRecipe: (Long) -> Unit) {
+    val colors = PopoteTheme.colors
+    val shape = RoundedCornerShape(26.dp)
+    val recipe = tonight.recipe
+    Column(Modifier.fillMaxWidth().shadow(3.dp, shape).background(colors.surface, shape).clip(shape).clickable(role = Role.Button) { openRecipe(recipe.id) }) {
+        RecipePicture(recipe, Modifier.fillMaxWidth().height(190.dp).sharedCover(recipe.id))
+        Column(Modifier.padding(horizontal = 18.dp).padding(top = 14.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val title = recipe.title.replaceFirstChar { it.lowercase() }
+            PopoteText(if (tonight.servings != null) stringResource(R.string.home_tonight, title) else recipe.title, style = PopoteTheme.type.title)
+            val note = tonight.servings?.let { stringResource(R.string.home_for_servings, servingsLabel(it)) } ?: stringResource(R.string.home_suggestion)
+            PopoteText(note, style = PopoteTheme.type.small, color = colors.mute)
+            PopoteButton(stringResource(R.string.action_cook), { openRecipe(recipe.id) }, Modifier.fillMaxWidth().padding(top = 10.dp))
+        }
+    }
+}
+
+@Composable
+private fun RecipeCard(recipe: Recipe, shared: Boolean, onClick: () -> Unit) {
+    val colors = PopoteTheme.colors
+    Column(
+        Modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {}.padding(bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Box {
+            RecipePicture(recipe, Modifier.fillMaxWidth().aspectRatio(1f).then(if (shared) Modifier.sharedCover(recipe.id) else Modifier).clip(RoundedCornerShape(18.dp)))
+            if (recipe.favorite) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).background(colors.surface, RoundedCornerShape(14.dp)).padding(5.dp)) { Icon(Glyph.STAR, tint = colors.favorite, size = 16.dp, filled = true) }
+        }
+        PopoteText(recipe.title, Modifier.padding(top = 6.dp), PopoteTheme.type.strong, maxLines = 3)
+        val details = listOfNotNull(recipe.totalMinutes?.let { durationLabel(it) }, servingsLabel(recipe.servings)).joinToString(", ")
+        PopoteText(details, style = PopoteTheme.type.small, color = colors.mute)
+    }
+}
+
+@Composable
+private fun Empty(title: String, text: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
+        EmptyBowl()
+        PopoteText(title, style = PopoteTheme.type.title, align = TextAlign.Center)
+        PopoteText(text, color = PopoteTheme.colors.mute, align = TextAlign.Center)
+    }
+}

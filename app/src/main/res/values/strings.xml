@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Popote</string>
+
+    <!-- Actions -->
+    <string name="action_back">Retour</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_cook">Cuisiner</string>
+    <string name="action_search">Chercher une recette</string>
+    <string name="action_close_search">Fermer la recherche</string>
+    <string name="action_favorite">Mettre en favori</string>
+    <string name="action_unfavorite">Retirer des favoris</string>
+
+    <!-- Démarrage -->
+    <string name="start_failed_title">Tes recettes n’ont pas pu être reprises</string>
+    <string name="start_failed_text">Rien n’est perdu : l’ancien carnet est intact sur le téléphone. Libère un peu d’espace si le stockage est plein, puis réessaie.</string>
+
+    <!-- Accueil -->
+    <string name="home_title">Recettes</string>
+    <string name="home_search_hint">Titre ou ingrédient</string>
+    <string name="home_tonight">Ce soir, %1$s</string>
+    <string name="home_suggestion">Rien de prévu ce soir. Pourquoi pas ce favori ?</string>
+    <string name="home_for_servings">Prévu pour %1$s</string>
+    <string name="home_favorites">Favoris</string>
+    <string name="home_empty_title">Ta première recette</string>
+    <string name="home_empty_text">Tes recettes apparaîtront ici, chacune avec sa couverture.</string>
+    <string name="home_no_match_title">Aucune recette trouvée</string>
+    <string name="home_no_match_text">Essaie un autre mot, ou retire un filtre.</string>
+
+    <!-- Recette -->
+    <string name="recipe_prep">%1$s de préparation</string>
+    <string name="recipe_cook">%1$s de cuisson</string>
+    <string name="recipe_steps">Préparation</string>
+    <string name="recipe_notes">Remarques</string>
+    <string name="recipe_less">Une portion de moins</string>
+    <string name="recipe_more">Une portion de plus</string>
+    <string name="recipe_step_spoken">Étape %1$d. %2$s</string>
+
+    <!-- Durées et portions -->
+    <string name="minutes">%1$d min</string>
+    <string name="hours">%1$d h</string>
+    <string name="hours_minutes">%1$d h %2$02d</string>
+    <plurals name="servings">
+        <item quantity="one">%1$d portion</item>
+        <item quantity="other">%1$d portions</item>
+    </plurals>
+    <plurals name="servings_word">
+        <item quantity="one">portion</item>
+        <item quantity="other">portions</item>
+    </plurals>
+</resources>
