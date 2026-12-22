@@ -145,8 +145,10 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
         if (filter.searching) wide("recherche") {
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
-            SearchField(filter.search, { model.filter.value = filter.copy(search = it) }, stringResource(R.string.home_search_hint), Modifier.focusRequester(focus))
-            ActionRow(stringResource(R.string.cookwith_title), { open("cookwith") }, help = stringResource(R.string.cookwith_help))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SearchField(filter.search, { model.filter.value = filter.copy(search = it) }, stringResource(R.string.home_search_hint), Modifier.focusRequester(focus))
+                ActionRow(stringResource(R.string.cookwith_title), { open("cookwith") }, help = stringResource(R.string.cookwith_help))
+            }
         }
         state.tonight?.let { tonight -> wide("ce soir") { TonightCard(tonight, openRecipe) { cook(tonight.recipe.id, tonight.servings ?: tonight.recipe.servings) } } }
         if (state.total > 0) wide("filtres") {
