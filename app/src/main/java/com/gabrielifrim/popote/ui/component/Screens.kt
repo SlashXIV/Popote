@@ -17,7 +17,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,6 +76,13 @@ fun TabScreen(tab: Tab, onTab: (Tab) -> Unit, content: @Composable () -> Unit) {
             }
         }
     }
+}
+
+/** Le fond, sous l'heure et la batterie : le texte qui défile ne s'y mêle pas. */
+@Composable
+fun StatusBarVeil(alpha: () -> Float = { 1f }) {
+    val background = PopoteTheme.colors.background
+    Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).drawBehind { drawRect(background, alpha = alpha()) })
 }
 
 /** Un écran poussé : retour, titre, contenu qui défile, et l'action principale épinglée en bas. */

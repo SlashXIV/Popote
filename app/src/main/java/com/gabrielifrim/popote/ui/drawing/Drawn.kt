@@ -46,6 +46,9 @@ private object DrawingCache : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
 }
 
+/** Deux dessins à la fois au plus : au défilement, l'interface garde ses cœurs. */
+private val painter = Dispatchers.Default.limitedParallelism(2)
+
 private fun render(width: Int, height: Int, density: Density, draw: DrawScope.() -> Unit): ImageBitmap {
     val image = ImageBitmap(width, height)
     CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(width.toFloat(), height.toFloat()), draw)
@@ -59,7 +62,7 @@ private fun rememberDrawing(key: String, width: Int, height: Int, draw: DrawScop
     val full = "$key|$width|$height"
     var image by remember(full) { mutableStateOf(DrawingCache[full]) }
     LaunchedEffect(full) {
-        if (image == null) image = withContext(Dispatchers.Default) { render(width, height, density, draw).also { DrawingCache.put(full, it) } }
+        if (image == null) image = withContext(painter) { render(width, height, density, draw).also { DrawingCache.put(full, it) } }
     }
     return image
 }

@@ -62,6 +62,7 @@ import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.SearchField
 import com.gabrielifrim.popote.ui.component.Sheet
+import com.gabrielifrim.popote.ui.component.StatusBarVeil
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.component.TabScreen
 import com.gabrielifrim.popote.ui.durationLabel
@@ -164,6 +165,7 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
             RecipeCard(recipe, shared = recipe.id != state.tonight?.recipe?.id, onClick = { openRecipe(recipe.id) })
         }
     }
+    StatusBarVeil()
 
     if (adding) Sheet(stringResource(R.string.add_title), { adding = false }) {
         ActionRow(stringResource(R.string.add_write), { adding = false; open("edit/0") }, help = stringResource(R.string.add_write_help))

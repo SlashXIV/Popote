@@ -65,6 +65,7 @@ import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.Sheet
+import com.gabrielifrim.popote.ui.component.StatusBarVeil
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.durationLabel
 import com.gabrielifrim.popote.ui.journal.dayLabel
@@ -109,9 +110,10 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
     val inShopping by model.inShopping.collectAsStateWithLifecycle()
     var more by remember { mutableStateOf(false) }
     var servings by rememberSaveable(recipe.servings) { mutableIntStateOf(recipe.servings) }
+    val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(PopoteTheme.colors.background)) {
         Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f).verticalScroll(scroll)) {
             RecipePicture(recipe, Modifier.fillMaxWidth().height(260.dp).sharedCover(id))
             Column(
                 Modifier.padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 32.dp),
@@ -132,6 +134,8 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
             }
         }
         }
+        val pictureEnd = with(LocalDensity.current) { 200.dp.toPx() }
+        StatusBarVeil { (scroll.value / pictureEnd * 4 - 3).coerceIn(0f, 1f) }
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.SpaceBetween) {
             IconAction(Glyph.BACK, stringResource(R.string.action_back), onBack, onPhoto = true)
             Row {
