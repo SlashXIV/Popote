@@ -34,8 +34,10 @@ Popote étant 100 % local, permettre d'**exporter** ses données et de les
   (`recettes.restauration.db3`). La base actuelle est copiée en `recettes.avant-restauration.db3`.
 - **Chemins de photos** : `PhotoPath` est absolu et propre à l'appareil d'origine ; il est
   réécrit vers le dossier de l'app (seul le nom de fichier compte), dans la copie de travail.
-- **Sécurité de l'archive** : seules les entrées `recipe_*.jpg|jpeg|png` sans dossier sont
-  extraites (pas de `../`).
+- **Sécurité de l'archive** : seules les entrées `recipe_*` sans dossier sont extraites (pas de
+  `../`), quelle que soit l'extension : une photo garde celle d'origine (`.heic`, `.webp`…).
+- **Sauvegarde système d'Android** (1.5.1) : exclue du cloud (`Platforms/Android/Resources/xml/`) ;
+  le transfert direct vers un nouveau téléphone reste possible (Android 12+).
 - `SqliteConnection.ClearAllPools()` avant le remplacement : une connexion en cache pointerait
   encore sur l'ancien fichier. Connexions de vérification sans pool.
 
