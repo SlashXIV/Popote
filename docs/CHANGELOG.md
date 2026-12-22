@@ -20,6 +20,7 @@ semaine, les courses et les réglages. L'ancienne base reste intacte sur le tél
 - Carnet : date, portions, remarque et photo de chaque plat servi.
 - « Cuisiner avec » montre aussi les recettes auxquelles il manque peu de choses.
 - Portions par repas prévu, ordre des rayons, recherche dans les ingrédients.
+- Formulaire : les ingrédients et les durées reconnus dans les étapes se colorent pendant la frappe.
 
 ### Changed
 - Une seule liste de courses, recalculée quand on ajoute un plat ; g et kg, ml, cl et L s'additionnent.

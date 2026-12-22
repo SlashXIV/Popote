@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -54,6 +55,7 @@ fun Field(
     align: TextAlign = TextAlign.Unspecified,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    look: VisualTransformation = VisualTransformation.None,
 ) {
     val colors = PopoteTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -62,7 +64,7 @@ fun Field(
     BasicTextField(
         value, onValueChange, modifier.then(if (error != null) Modifier.semantics { error(error) } else Modifier),
         textStyle = PopoteTheme.type.body.copy(color = colors.ink, textAlign = align), singleLine = singleLine, minLines = minLines,
-        keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, interactionSource = interaction, cursorBrush = SolidColor(colors.accent),
+        keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, interactionSource = interaction, cursorBrush = SolidColor(colors.accent), visualTransformation = look,
         decorationBox = { inner ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (label != null) PopoteText(label, style = PopoteTheme.type.strong, color = if (error != null) colors.danger else colors.mute)

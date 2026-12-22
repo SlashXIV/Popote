@@ -36,6 +36,13 @@ class StepReaderTest {
     }
 
     @Test
+    fun les_mots_reconnus_se_montrent_a_leur_place() {
+        val text = "Émincer l'oignon.\nVerser le lait de coco, puis les œufs et l’oignon."
+        assertThat(StepReader.citations(text, listOf("Oignons", "Œufs", "Lait de coco")).map { text.substring(it) }).containsExactly("oignon", "oignon", "œufs", "lait de coco").inOrder()
+        assertThat(StepReader.citations(text, emptyList())).isEmpty()
+    }
+
+    @Test
     fun durees_dans_le_texte() {
         val cases = mapOf(
             "Cuire 5 minutes." to 300, "Mijoter 20 min à feu doux" to 1200, "Repos : 1 h 30" to 5400, "Laisser 1h" to 3600, "Cuire 1 heure et demie." to 5400, "2 heures au frais" to 7200,

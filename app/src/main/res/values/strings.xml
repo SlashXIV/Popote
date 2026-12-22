@@ -138,7 +138,7 @@
     <string name="unit_minutes">min</string>
     <string name="edit_ingredients">Ingrédients</string>
     <string name="edit_add_ingredient">Ajouter un ingrédient</string>
-    <string name="edit_steps_help">Une étape par ligne</string>
+    <string name="edit_steps_help">Une étape par ligne. Les ingrédients et les durées reconnus se colorent.</string>
     <string name="edit_steps_hint">Émincer les oignons</string>
     <string name="edit_tags">Tags</string>
     <string name="edit_new_tag">Nouveau tag</string>

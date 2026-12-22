@@ -33,7 +33,6 @@ J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
 | L'ordonnanceur ignore les fours et les feux | l'écran le dit ; à faire si deux plats se les disputent souvent |
 
 ## Plus tard
-- [ ] Mots reconnus colorés dans le formulaire pendant la frappe (vu sur la planche).
 - [ ] Photo de la page lors d'un import par lien.
 - [ ] Partager un menu « À table » ou une semaine.
 

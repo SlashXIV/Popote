@@ -14,7 +14,7 @@ object StepReader {
     fun read(recipe: Recipe, servings: Int = recipe.servings): List<CookingStep> {
         val lines = recipe.ingredients.map { it.copy(quantity = scale(it.quantity, recipe.servings, servings)) }
         val keys = lines.map { stems(it.name) }
-        val cited = recipe.steps.map { step -> cited(step, keys) }
+        val cited = recipe.steps.map { step -> cited(step, keys).keys.toList() }
         val uses = cited.flatten().groupingBy { it }.eachCount()
         return recipe.steps.mapIndexed { i, step -> CookingStep(step, cited[i].map { StepIngredient(lines[it], uses.getValue(it) > 1) }, durations(step)) }
     }
@@ -22,34 +22,45 @@ object StepReader {
     /** Les ingrédients qu'aucune étape ne cite : à montrer à part, plutôt que de les taire. */
     fun uncited(recipe: Recipe): List<IngredientLine> {
         val keys = recipe.ingredients.map { stems(it.name) }
-        val used = recipe.steps.flatMapTo(HashSet()) { cited(it, keys) }
+        val used = recipe.steps.flatMapTo(HashSet()) { cited(it, keys).keys }
         return recipe.ingredients.filterIndexed { i, _ -> i !in used }
     }
 
+    /** Où le texte cite un des ingrédients [names] : pour le montrer pendant la frappe. */
+    fun citations(text: String, names: List<String>): List<IntRange> = cited(text, names.map(::stems)).values.flatten()
+
     // « Tomates cerises » est citée par « les tomates » ; « lait de coco » ne l'est pas par « huile de coco ».
-    private fun cited(step: String, keys: List<List<String>>): List<Int> {
-        val words = stems(step)
+    private fun cited(step: String, keys: List<List<String>>): Map<Int, List<IntRange>> {
+        val words = words(step)
         // Le nom complet d'abord : « crème de coco » ne cite pas aussi « crème ».
         val taken = BooleanArray(words.size)
-        val found = sortedSetOf<Int>()
+        val found = sortedMapOf<Int, MutableList<IntRange>>()
+        fun take(ingredient: Int, from: Int, to: Int) {
+            for (at in from..to) taken[at] = true
+            found.getOrPut(ingredient) { mutableListOf() } += words[from].range.first..words[to].range.last
+        }
         for ((i, key) in keys.withIndex().sortedByDescending { it.value.size }) {
             if (key.isEmpty()) continue
-            for (at in words.indices) if (key.indices.all { words.getOrNull(at + it) == key[it] && !taken[at + it] }) { key.indices.forEach { taken[at + it] = true }; found += i }
+            for (at in words.indices) if (key.indices.all { words.getOrNull(at + it)?.stem == key[it] && !taken[at + it] }) take(i, at, at + key.lastIndex)
         }
         // Puis le premier mot seul, s'il ne désigne qu'un ingrédient de la recette.
         for ((i, key) in keys.withIndex()) {
             if (i in found || key.size < 2 || keys.count { it.firstOrNull() == key.first() } > 1) continue
-            for (at in words.indices) if (words[at] == key.first() && !taken[at]) { taken[at] = true; found += i }
+            for (at in words.indices) if (words[at].stem == key.first() && !taken[at]) take(i, at, at)
         }
-        return found.toList()
+        return found
     }
 
-    private val WORD = Regex("""[^\p{L}\p{N}]+""")
+    private class Word(val stem: String, val range: IntRange)
+
+    private val WORD = Regex("""[\p{L}\p{M}\p{N}]+""")
     private val EMPTY_WORDS = setOf("de", "du", "des", "d", "la", "le", "les", "l", "a", "au", "aux", "en", "et")
 
     /** Mots utiles, sans accents ni pluriel. */
-    private fun stems(text: String): List<String> =
-        fold(text).split(WORD).filter { it.isNotEmpty() && it !in EMPTY_WORDS }.map { if (it.length > 3) it.trimEnd('s', 'x') else it }
+    private fun words(text: String): List<Word> = WORD.findAll(text).map { fold(it.value) to it.range }.filter { (word, _) -> word !in EMPTY_WORDS }
+        .map { (word, range) -> Word(if (word.length > 3) word.trimEnd('s', 'x') else word, range) }.toList()
+
+    private fun stems(text: String) = words(text).map { it.stem }
 
     // « 1 h 30 », « 1 heure et demie », « 5 minutes », « 10 à 15 min », « 30 secondes ».
     private val TIME = Regex(

@@ -39,9 +39,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -58,6 +64,7 @@ import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.RecipeTextFormat
 import com.gabrielifrim.popote.domain.RecipeVocabulary
 import com.gabrielifrim.popote.domain.StepParser
+import com.gabrielifrim.popote.domain.StepReader
 import com.gabrielifrim.popote.domain.fold
 import com.gabrielifrim.popote.domain.matches
 import com.gabrielifrim.popote.ui.component.ButtonKind
@@ -79,6 +86,22 @@ import com.gabrielifrim.popote.ui.recipe.ServingsStepper
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+/** Pendant la frappe, les ingrédients et les durées que la cuisson saura reconnaître se colorent. */
+@Composable
+private fun stepLook(lines: List<IngredientLine>): VisualTransformation {
+    val colors = PopoteTheme.colors
+    return remember(lines, colors) {
+        val names = lines.map { it.name }
+        val cited = SpanStyle(color = colors.accent, fontWeight = FontWeight.SemiBold)
+        val timed = SpanStyle(color = colors.onHighlight, background = colors.highlight)
+        VisualTransformation { text ->
+            val spans = StepReader.citations(text.text, names).map { AnnotatedString.Range(cited, it.first, it.last + 1) } +
+                StepReader.durations(text.text).map { AnnotatedString.Range(timed, it.range.first, it.range.last + 1) }
+            TransformedText(AnnotatedString(text.text, spans), OffsetMapping.Identity)
+        }
+    }
+}
 
 /** Une recette en cours de saisie : les durées et les étapes restent du texte jusqu'à l'enregistrement. */
 data class Draft(
@@ -197,7 +220,7 @@ fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
         PopoteButton(stringResource(R.string.edit_add_ingredient), { line = -1 }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
 
         Heading(stringResource(R.string.recipe_steps))
-        Field(draft.steps, { model.edit { copy(steps = it) } }, stringResource(R.string.edit_steps_help), Modifier.fillMaxWidth(), stringResource(R.string.edit_steps_hint), minLines = 5, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
+        Field(draft.steps, { model.edit { copy(steps = it) } }, stringResource(R.string.edit_steps_help), Modifier.fillMaxWidth(), stringResource(R.string.edit_steps_hint), minLines = 5, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences), look = stepLook(draft.lines))
 
         Heading(stringResource(R.string.edit_tags))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
