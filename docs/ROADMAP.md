@@ -43,9 +43,26 @@
 - [x] **Minuteur moins gourmand** (`TickerLabel` : décompte sans mise en page) : 0,98 → 0,58 s CPU/min sur téléphone. _[DEV]_ — voir `docs/cooking-mode.md`.
 
 ## Reprise (prochaine session)
-> À lire en premier dans une conversation neuve. État au 23/10/2026 (soir).
+> À lire en premier dans une conversation neuve. État au 22/12/2026 (soir).
 
-**Où on en est**
+**Popote 2.0 : réécriture en Kotlin / Compose** (décision du 22/12/2026 ; l'objectif « apprendre
+.NET » s'arrête là, la version MAUI reste dans l'historique)
+- [x] **J0, 1.5.1** (code 7) : branche `correctif/1.5.1`, 119 tests verts, build Debug sans
+  avertissement. **Reste** : passage sur émulateur, puis tag, push, Release et installation sur le
+  téléphone (accord de l'auteur). À livrer avant la 2.0 : sa sauvegarde est le filet de la migration.
+- [ ] **J1, planche** : https://claude.ai/artifact/Jkm6X3xogFYznAtRTs9G2t — **en attente de
+  validation, aucun code d'interface avant**. Source dans `.claude/outils/planche2/` ; `dessin.js`
+  est le moteur de dessin des bols et des couvertures, à porter en Compose.
+- [ ] **J2, socle et données** : branche `refonte/compose`, `:core:domain`, base Room neuve, reprise
+  de `recettes.db3` au premier lancement sans jamais modifier l'ancien fichier.
+- [ ] **J3, écrans actuels** ; [ ] **J4, cuisine et minuteurs → 2.0.0** ; [ ] **J5, import par
+  lien → 2.1.0** ; [ ] **J6, « À table à… » → 2.2.0** ; [ ] **J7, carnet et vitrine → 2.3.0**.
+- Bugs connus de la 1.5.1, réglés par la réécriture : minuteur arrêté en quittant la page et sans
+  son ; « Générer » décoche les courses, et les efface si aucune recette n'est choisie ; courses de la
+  Semaine perdues au changement d'onglet ; saisie perdue en quittant le formulaire ; filtre ignoré
+  pendant un chargement ; « É » trié après Z ; photos jamais effacées du téléphone.
+
+**Version en ligne**
 - `main` = **1.5.0** (code 6), Release GitHub **v1.5.0** publiée le 23/10/2026 (APK signé, empreinte
   `0a4b62ae…1d11`), installée sur le téléphone de l'auteur (données gardées). Lot du 23/10 vérifié
   sur émulateur et téléphone (copie `onl.nci.popote.perf` : banc, sauvegarde `.zip` → vidage →
@@ -80,7 +97,7 @@
   désinstalle et vide la base).
 
 ## En cours
-- Rien : voir « Plus tard / idées ».
+- Popote 2.0 : voir « Reprise ».
 
 ### Refonte — preuves
 | Jalon | Version | Preuve |
