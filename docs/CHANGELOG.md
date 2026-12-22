@@ -6,6 +6,33 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [2.0.0] — Popote réécrite
+
+Nouvelle application en Kotlin et Compose, qui s'installe par-dessus la 1.x et reprend les recettes, les photos, la
+semaine, les courses et les réglages. L'ancienne base reste intacte sur le téléphone.
+
+### Added
+- Couverture dessinée d'après les ingrédients pour toute recette sans photo.
+- Cuisson : quantités de l'étape, durées du texte à toucher, bols versés dans la cocotte.
+- Plusieurs minuteurs, qui sonnent app fermée et survivent à un redémarrage.
+- « À table à… » : un ou plusieurs plats prêts à l'heure, avec un rappel à chaque étape.
+- Import d'une recette depuis un lien partagé (données schema.org).
+- Carnet : date, portions, remarque et photo de chaque plat servi.
+- « Cuisiner avec » montre aussi les recettes auxquelles il manque peu de choses.
+- Portions par repas prévu, ordre des rayons, recherche dans les ingrédients.
+
+### Changed
+- Une seule liste de courses, recalculée quand on ajoute un plat ; g et kg, ml, cl et L s'additionnent.
+- « Annuler » après une suppression, au lieu d'une question avant.
+- Android 8 au minimum. Permission Internet, pour le seul import par lien.
+
+### Fixed
+- Minuteur arrêté en quittant la page, sans son ni notification.
+- « Générer » décochait les courses, et les effaçait si aucune recette n'était choisie.
+- Courses de la semaine perdues en changeant d'onglet ; saisie perdue en quittant le formulaire.
+- « Éclair » classé après « Zeste » ; recettes sans durée classées comme les plus rapides.
+- Photos inutilisées jamais effacées du téléphone.
+
 ## [1.5.1] — 2026-12-22 — Corrections
 
 ### Fixed

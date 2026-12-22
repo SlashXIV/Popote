@@ -5,7 +5,7 @@
 <h1 align="center">Popote</h1>
 
 <p align="center"><b>Tes recettes, ta semaine, tes courses : tout reste dans ta cuisine.</b><br>
-100 % hors ligne · sans compte ni cloud · aucune permission Internet</p>
+sans compte · sans cloud · sans publicité</p>
 
 <p align="center">
   <img src="design/screenshots/liste.webp" width="200" alt="Recettes : cartes avec photo, portions, temps et bols de couleur par rayon">
@@ -16,42 +16,44 @@
 
 ---
 
-Popote recense tes recettes, adapte les quantités au nombre de convives, prépare la liste de courses
-de la semaine et t'accompagne aux fourneaux. Tout tourne autour d'une image, la **mise en place** :
-un bol par ingrédient, émaillé de la couleur de son rayon. Tes données ne quittent jamais le téléphone.
+Popote garde tes recettes, adapte les quantités, prépare les courses et t'accompagne aux fourneaux.
+Tout tourne autour d'une image, la **mise en place** : un bol par ingrédient, avec ce qu'il contient vraiment.
+
+## Ce qui la distingue
+
+- **Chaque recette a un visage.** Sans photo, Popote dessine une couverture à partir de ses vrais ingrédients.
+- **L'étape sait ce qu'il faut.** En cuisine, chaque étape montre ses ingrédients et leurs quantités, trouvés
+  dans ton texte. Plus besoin de revenir à la liste.
+- **À table à 20 h.** Choisis un ou plusieurs plats et une heure : Popote dit quand lancer chaque étape pour que
+  tout soit prêt en même temps, et te prévient.
+- **Le carnet.** Chaque plat servi garde sa date et ta remarque, rappelée la fois suivante.
 
 ## Fonctionnalités
 
 **Tes recettes**
-- Photo du plat, tags et filtres, tri (favoris, récentes, titre, plus rapides), recherche.
-- Favoris ★ et notes perso ; temps de préparation et de cuisson.
-- Portions ajustables (×½, ×1, ×2, ×3 ou au choix) : toutes les quantités suivent.
-- **Import par IA** : copie les consignes, colle-les dans ChatGPT, Claude ou une autre IA avec ta
-  recette (texte, photo, lien), puis colle sa réponse : le formulaire se remplit, avec les points à
-  vérifier. « Partager » écrit le même format, réimportable tel quel. Tout un carnet de notes peut
-  aussi être importé d'un coup (Réglages → Importer plusieurs recettes).
+- Recherche par titre ou ingrédient, tags, favoris, tri. Portions ajustables, toutes les quantités suivent.
+- **Depuis un lien** : dans ton navigateur, Partager puis Popote. Tu relis avant d'enregistrer.
+- **Avec une IA** : copie les consignes, colle la réponse. Une recette ou tout un carnet d'un coup.
+- « Cuisiner avec » : touche ce que tu as, Popote range les recettes par nombre d'ingrédients manquants.
 
 **En cuisine**
-- Mode cuisson : une étape par écran, lisible de loin, écran maintenu allumé.
-- Minuteur intégré, bols de progression qui se remplissent étape après étape.
-- « Cuisiner avec… » : coche ce que tu as sous la main, Popote trouve les recettes possibles.
+- Une étape à la fois, lisible de loin, écran maintenu allumé.
+- Touche « 15 minutes » dans le texte : le minuteur part. Plusieurs à la fois, et ils sonnent app fermée.
 
 **La semaine et les courses**
-- Planificateur de repas sur la semaine, d'où sort la liste de courses.
-- Liste agrégée par rayon (« 2 × 250 g de farine » devient « 500 g »), articles ajoutés à la main,
-  cases cochées gardées d'une fois sur l'autre.
+- Les repas de la semaine, avec leurs portions, en une liste de courses.
+- « 1 kg » et « 250 g » de farine font « 1,25 kg ». Chaque article dit pour quel plat, dans l'ordre de ton magasin.
 
 **Pour tout le monde**
-- Thème clair ou sombre (ou celui du système), Ambiance *Expressive* ou *Sobre*.
+- Clair ou sombre, ambiance *Expressive* ou *Sobre*, vibrations désactivables.
 - Lisible avec TalkBack et en très grande police ; couleurs de rayon distinctes pour les daltoniens.
-- Respect du réglage Android « Supprimer les animations » ; vibrations désactivables.
-- Sauvegarde et restauration de toutes tes recettes, photos comprises, dans un fichier.
+- Sauvegarde et restauration dans un fichier, photos comprises.
 
 ## Installer
 
 Télécharge `Popote.apk` depuis la [dernière release](https://github.com/SlashXIV/Popote/releases/latest)
-et ouvre-le sur ton téléphone (Android 5 ou plus). Les versions suivantes s'installent par-dessus,
-sans perdre tes recettes.
+et ouvre-le sur ton téléphone (Android 8 ou plus). Les versions suivantes s'installent par-dessus,
+sans perdre tes recettes : celles de Popote 1 sont reprises au premier lancement.
 
 > Tu viens de la v1.0 ou de la v1.1 ? L'application est signée avec une nouvelle clé depuis la
 > v1.2.0 : sauvegarde tes données, désinstalle l'ancienne version, installe la nouvelle puis
@@ -59,30 +61,31 @@ sans perdre tes recettes.
 
 ## Vie privée
 
-- Aucun réseau : l'application ne demande même pas la permission Internet.
+- Internet sert à une seule chose : lire la page de recette que tu partages vers Popote. Un réglage le coupe.
 - Aucun compte, aucune télémétrie, aucune publicité.
 - Tes recettes et tes photos restent dans le stockage privé de l'application. Elles n'en sortent que
   si tu le décides : partage d'une recette, sauvegarde que tu enregistres où tu veux.
 - L'import par IA passe par le presse-papiers : c'est toi qui colles les consignes dans l'IA de ton
   choix, Popote ne contacte rien.
-- Appareil photo : seulement pour photographier un plat, à ta demande.
+- Les photos se prennent avec l'appareil photo du téléphone : Popote n'a pas la permission Caméra.
+- Les recettes ne partent pas dans la sauvegarde cloud d'Android.
 
 ## Compiler
 
-Prérequis : SDK .NET 10 avec la charge MAUI, JDK 17.
+Prérequis : JDK 17 ou plus et le SDK Android.
 
 ```sh
-dotnet test Popote.Tests/Popote.Tests.csproj
-dotnet build -f net10.0-android
+./gradlew testDebugUnitTest :core:domain:test assembleDebug
 ```
 
-Détails (émulateur, APK signé, arborescence) : [`docs/compiler.md`](docs/compiler.md).
+Kotlin et Jetpack Compose, sans Material ; Room pour les données. Les versions 1.x étaient en .NET MAUI
+(étiquettes `v1.*`).
 
 ## Crédits
 
 Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et
 [Inter](https://github.com/rsms/inter), sous licence SIL Open Font License 1.1
-([textes](docs/licences/)).
+([textes](design/fonts/)).
 
 ## Licence
 
