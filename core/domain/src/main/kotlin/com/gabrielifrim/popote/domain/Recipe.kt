@@ -22,6 +22,22 @@ data class Recipe(
     val totalMinutes: Int? get() = if (prepMinutes == null && cookMinutes == null) null else (prepMinutes ?: 0) + (cookMinutes ?: 0)
 }
 
+/** Ce qu'il faut acheter pour [servings] portions. */
+fun Recipe.needs(servings: Int): List<ShoppingNeed> =
+    ingredients.map { ShoppingNeed(it.name, it.aisle, scale(it.quantity, this.servings, servings), it.unit, title) }
+
+/** Une recette possible avec ce qu'on a, et ce qu'il manque encore. */
+data class Match(val recipe: Recipe, val missing: List<String>)
+
+/** Les recettes qui utilisent au moins un des ingrédients [available], de la plus complète à la moins complète. */
+fun cookWith(recipes: List<Recipe>, available: Set<String>): List<Match> {
+    val have = available.mapTo(HashSet(), ::fold)
+    return recipes
+        .filter { r -> r.ingredients.any { fold(it.name) in have } }
+        .map { r -> Match(r, r.ingredients.map { it.name }.distinct().filter { fold(it) !in have }) }
+        .sortedWith(compareBy<Match> { it.missing.size }.thenByDescending { it.recipe.favorite }.thenBy(frenchOrder) { it.recipe.title })
+}
+
 enum class RecipeSort { FAVORITES, RECENT, TITLE, TIME }
 
 /** Recherche dans le titre et les ingrédients, filtre par tags (tous exigés), puis tri. */

@@ -87,6 +87,15 @@ class LogicTest {
     }
 
     @Test
+    fun cuisiner_avec_la_plus_complete_d_abord() {
+        fun recipe(title: String, vararg names: String) = Recipe(title, 2, null, null, emptyList(), names.map { IngredientLine(it, 1.0, null, "Divers") }, emptyList(), null)
+        val all = listOf(recipe("Curry", "Tomates", "Riz", "Coco"), recipe("Salade", "Tomates"), recipe("Pain", "Farine"))
+        val found = cookWith(all, setOf("tomates", "Riz"))
+        assertThat(found.map { it.recipe.title to it.missing }).containsExactly("Salade" to emptyList<String>(), "Curry" to listOf("Coco")).inOrder()
+        assertThat(cookWith(all, emptySet())).isEmpty()
+    }
+
+    @Test
     fun parcourir_recherche_filtre_et_tri() {
         fun recipe(title: String, minutes: Int?, at: Long, favorite: Boolean = false, tags: List<String> = emptyList(), ingredient: String = "Sel") =
             Recipe(title, 4, minutes, null, tags, listOf(IngredientLine(ingredient, 1.0, null, "Divers")), emptyList(), null, favorite, createdAt = at)

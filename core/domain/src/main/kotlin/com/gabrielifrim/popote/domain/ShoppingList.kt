@@ -24,6 +24,13 @@ object ShoppingList {
         }
         .sortedWith(compareBy(frenchOrder, ShoppingLine::aisle).thenBy(frenchOrder, ShoppingLine::name))
 
+    /** Ce qu'on a déjà ([have]) suffit-il à ce qu'il faut ([need]) ? Unités incomparables : non. */
+    fun covers(have: Double, haveUnit: String?, need: Double, needUnit: String?): Boolean {
+        val (family, factor) = families[haveUnit] ?: (haveUnit.orEmpty() to 1.0)
+        val (needFamily, needFactor) = families[needUnit] ?: (needUnit.orEmpty() to 1.0)
+        return family == needFamily && need * needFactor <= have * factor + 1e-6
+    }
+
     private fun sum(group: List<ShoppingNeed>): Pair<Double, String?> {
         val (family, _) = families[group.first().unit] ?: return group.sumOf { it.quantity } to group.first().unit
         val total = group.sumOf { it.quantity * families.getValue(it.unit!!).second }

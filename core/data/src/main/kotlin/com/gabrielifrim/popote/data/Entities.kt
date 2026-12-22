@@ -70,7 +70,20 @@ data class PlannedMealEntity(
     val servings: Int,
 )
 
-/** Un article de la liste de courses. [origins] : les plats qui le demandent ; [manual] : ajouté à la main. */
+/** Un plat dont les ingrédients sont dans la liste de courses ; [mealId] : le repas prévu d'où il vient. */
+@Entity(
+    tableName = "shopping_dish",
+    foreignKeys = [ForeignKey(RecipeEntity::class, ["id"], ["recipe_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("recipe_id"), Index("meal_id", unique = true)],
+)
+data class ShoppingDishEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "recipe_id") val recipeId: Long,
+    val servings: Int,
+    @ColumnInfo(name = "meal_id") val mealId: Long?,
+)
+
+/** Un article de la liste de courses. [origins] : les plats qui le demandent ; [manual] : ajouté à la main, sans plat. */
 @Entity(tableName = "shopping_item")
 data class ShoppingItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

@@ -42,12 +42,27 @@ interface PlanningDao {
     @Query("SELECT * FROM planned_meal WHERE date BETWEEN :from AND :to ORDER BY date, id")
     fun meals(from: LocalDate, to: LocalDate): Flow<List<PlannedMealEntity>>
     @Insert suspend fun insert(meals: List<PlannedMealEntity>)
+    @Query("UPDATE planned_meal SET servings = :servings WHERE id = :id") suspend fun setServings(id: Long, servings: Int)
+    @Query("DELETE FROM planned_meal WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM planned_meal WHERE recipe_id = :recipeId") suspend fun ofRecipe(recipeId: Long): List<PlannedMealEntity>
 }
 
 @Dao
 interface ShoppingDao {
     @Query("SELECT * FROM shopping_item") fun all(): Flow<List<ShoppingItemEntity>>
+    @Query("SELECT * FROM shopping_item") suspend fun now(): List<ShoppingItemEntity>
     @Insert suspend fun insert(items: List<ShoppingItemEntity>)
+    @Query("UPDATE shopping_item SET checked = :checked WHERE id = :id") suspend fun setChecked(id: Long, checked: Boolean)
+    @Query("DELETE FROM shopping_item WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM shopping_item WHERE manual = 0") suspend fun clearComputed()
+    @Query("DELETE FROM shopping_item") suspend fun clearItems()
+
+    @Query("SELECT * FROM shopping_dish") fun dishes(): Flow<List<ShoppingDishEntity>>
+    @Query("SELECT * FROM shopping_dish") suspend fun dishesNow(): List<ShoppingDishEntity>
+    @Insert suspend fun insertDishes(dishes: List<ShoppingDishEntity>)
+    @Query("DELETE FROM shopping_dish WHERE recipe_id = :recipeId AND meal_id IS NULL") suspend fun removeDish(recipeId: Long)
+    @Query("DELETE FROM shopping_dish WHERE meal_id IN (:mealIds)") suspend fun removeMeals(mealIds: List<Long>)
+    @Query("DELETE FROM shopping_dish") suspend fun clearDishes()
 }
 
 class Converters {
@@ -58,7 +73,7 @@ class Converters {
 @Database(
     entities = [
         RecipeEntity::class, IngredientEntity::class, RecipeIngredientEntity::class, TagEntity::class, RecipeTagEntity::class,
-        PlannedMealEntity::class, ShoppingItemEntity::class,
+        PlannedMealEntity::class, ShoppingItemEntity::class, ShoppingDishEntity::class,
     ],
     version = PopoteDatabase.VERSION,
 )

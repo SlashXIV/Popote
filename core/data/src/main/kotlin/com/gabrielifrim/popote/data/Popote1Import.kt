@@ -75,7 +75,9 @@ class Popote1Import(private val context: Context, private val db: PopoteDatabase
                 ShoppingItemEntity(
                     name = row.text("Name").orEmpty(), aisle = row.text("Aisle") ?: RecipeVocabulary.DEFAULT_AISLE,
                     quantity = row.double("Quantity"), unit = row.text("Unit"),
-                    checked = row.long("IsChecked") != 0L, manual = row.long("IsManual") != 0L, origins = "",
+                    checked = row.long("IsChecked") != 0L,
+                    manual = true, // la 1.x ne disait pas de quel plat venait un article : il reste jusqu'à ce qu'on vide la liste
+                    origins = "",
                 )
             },
         )

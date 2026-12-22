@@ -130,7 +130,7 @@ class MigrationAndBackupTest {
     fun la_reprise_ne_se_rejoue_pas() = runTest {
         popote15()
         Popote1Import(context, db, photos).runOnce()
-        repository.delete(7); repository.delete(9)
+        for (id in listOf(7L, 9L)) repository.delete(repository.recipe(id).first()!!)
         Popote1Import(context, db, photos).runOnce()
         assertThat(db.recipes().count()).isEqualTo(0) // supprimées exprès : elles ne reviennent pas
     }
@@ -159,7 +159,7 @@ class MigrationAndBackupTest {
         Popote1Import(context, db, photos).runOnce()
         val archive = ByteArrayOutputStream().also { backup.write(it) }.toByteArray()
 
-        repository.delete(7)
+        repository.delete(repository.recipe(7).first()!!)
         File(photos, "recipe_abc.heic").delete()
         assertThat(backup.inspect(ByteArrayInputStream(archive))).isEqualTo(BackupCheck.Ready(recipes = 2, photos = 1))
         assertThat(db.recipes().count()).isEqualTo(1) // vérifier ne change rien
@@ -223,6 +223,66 @@ class MigrationAndBackupTest {
         assertThat(repository.save(recipe("CREME", id = id).copy(createdAt = saved.createdAt))).isEqualTo(id)
         assertThat(db.recipes().count()).isEqualTo(1)
         assertThat(repository.recipe(id).first()!!.ingredients.map { it.name }).containsExactly("Crème") // l'accent n'est pas perdu
+    }
+
+    private fun dish(title: String, vararg lines: IngredientLine) = Recipe(title, 2, null, null, emptyList(), lines.toList(), emptyList(), null)
+
+    @Test
+    fun courses_ajouter_un_plat_garde_les_coches_sauf_s_il_en_faut_plus() = runTest {
+        val shopping = ShoppingRepository(db)
+        val farine = { q: Double, unit: String -> IngredientLine("Farine", q, unit, "Épicerie") }
+        val pain = repository.save(dish("Pain", farine(500.0, "g"), IngredientLine("Sel", 0.0, null, "Épicerie")))
+        val tarte = repository.save(dish("Tarte", farine(1.0, "kg"), IngredientLine("Poires", 3.0, null, "Fruits & légumes")))
+        suspend fun list() = shopping.items.first().associate { it.name to Triple(it.quantity, it.unit, it.checked) }
+        suspend fun take(name: String) = shopping.setChecked(shopping.items.first().single { it.name == name }.id, true)
+
+        shopping.addManual("éponges")
+        shopping.setDish(pain, 2)
+        take("Farine"); take("Sel"); take("Éponges")
+        shopping.setDish(tarte, 4)
+        assertThat(list()).containsExactly(
+            "Farine", Triple(2.5, "kg", false), // il en faut plus : à reprendre
+            "Sel", Triple(0.0, null, true), "Éponges", Triple(0.0, null, true), "Poires", Triple(6.0, null, false),
+        )
+        shopping.setDish(tarte, 4) // le même plat, pas deux fois
+        assertThat(list().getValue("Farine").first).isEqualTo(2.5)
+        shopping.removeDish(tarte)
+        assertThat(list().keys).containsExactly("Farine", "Sel", "Éponges")
+        assertThat(list().getValue("Farine")).isEqualTo(Triple(500.0, "g", false))
+
+        val before = shopping.clear()
+        assertThat(list()).isEmpty()
+        shopping.restore(before)
+        assertThat(list().keys).containsExactly("Farine", "Sel", "Éponges")
+    }
+
+    @Test
+    fun courses_de_la_semaine_chaque_repas_compte_et_se_met_a_jour() = runTest {
+        val shopping = ShoppingRepository(db)
+        val planning = PlanningRepository(db)
+        val pain = repository.save(dish("Pain", IngredientLine("Farine", 500.0, "g", "Épicerie")))
+        val monday = LocalDate.of(2026, 12, 21)
+        suspend fun flour() = shopping.items.first().singleOrNull()?.let { it.quantity to it.unit }
+        planning.add(monday, pain, 2); planning.add(monday.plusDays(1), pain, 2)
+        shopping.addMeals(planning.meals(monday, monday.plusDays(6)).first())
+        assertThat(flour()).isEqualTo(1.0 to "kg")
+        planning.setServings(planning.meals(monday, monday).first().single().id, 6)
+        shopping.addMeals(planning.meals(monday, monday.plusDays(6)).first()) // même semaine : remplacée, pas ajoutée
+        assertThat(flour()).isEqualTo(2.0 to "kg")
+    }
+
+    @Test
+    fun annuler_une_suppression_remet_la_recette_et_ses_repas() = runTest {
+        val planning = PlanningRepository(db)
+        val day = LocalDate.of(2026, 12, 23)
+        val id = repository.save(dish("Pain", IngredientLine("Farine", 500.0, "g", "Épicerie")).copy(favorite = true))
+        planning.add(day, id, 3)
+        val recipe = repository.recipe(id).first()!!
+        val deleted = repository.delete(recipe)
+        assertThat(planning.meals(day, day).first()).isEmpty()
+        repository.restore(deleted)
+        assertThat(repository.recipe(id).first()).isEqualTo(recipe)
+        assertThat(planning.meals(day, day).first().single().servings).isEqualTo(3)
     }
 
     @Test
