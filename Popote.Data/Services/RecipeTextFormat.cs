@@ -216,7 +216,7 @@ public static class RecipeTextFormat
     private static (double Quantity, string? Unit) ReadAmount(string amount, int number, List<ImportWarning> warnings)
     {
         var end = 0;
-        while (end < amount.Length && (char.IsDigit(amount[end]) || ",./ ".Contains(amount[end]) || Fractions.ContainsKey(amount[end])))
+        while (end < amount.Length && (char.IsDigit(amount[end]) || char.IsWhiteSpace(amount[end]) || ",./".Contains(amount[end]) || Fractions.ContainsKey(amount[end])))
             end++;
         var numberText = amount[..end].Trim();
         var unitText = amount[end..].Trim();
@@ -230,11 +230,13 @@ public static class RecipeTextFormat
         return (quantity, ReadUnit(unitText, number, warnings));
     }
 
-    private static bool TryReadNumber(string text, out double value)
+    // Partagé avec le formulaire d'édition : « 1,5 », « 1/2 », « 1 ½ », « 1 000 ».
+    public static bool TryReadNumber(string text, out double value)
     {
         value = 0;
+        text = Regex.Replace(text, @"(?<=\d)\s+(?=\d{3}(?!\d))", string.Empty); // séparateur de milliers
         foreach (var f in Fractions.Keys) text = text.Replace(f.ToString(), " " + f); // « 1½ » → « 1 ½ »
-        foreach (var token in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var token in text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
             if (token.Length == 1 && Fractions.TryGetValue(token[0], out var f)) { value += f; continue; }
             var slash = token.Split('/');
@@ -306,7 +308,7 @@ public static class RecipeTextFormat
     }
 
     // Puces et numérotation en tête de ligne : « - », « * », « • », « 1. », « 2) ».
-    private static string StripBullet(string line) => Regex.Replace(line, @"^\s*(?:[-*•]|\d+\s*[.)])\s*", string.Empty);
+    private static string StripBullet(string line) => Regex.Replace(line, @"^\s*(?:[-*•]|\d+\s*[.)](?!\d))\s*", string.Empty);
 }
 
 public sealed record TextIngredient(string Name, double Quantity, string? Unit, string Aisle);

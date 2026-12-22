@@ -377,17 +377,9 @@ public partial class RecipeEditViewModel : ObservableObject
     private static int? ParseMinutes(string? text)
         => int.TryParse(text?.Trim(), out var m) && m > 0 ? m : null;
 
-    // Tolère la virgule ou le point comme séparateur décimal ; renvoie 0 si vide/invalide.
+    // Mêmes écritures qu'à l'import (« 1,5 », « 1/2 », « ½ ») ; 0 si vide ou invalide.
     private static double ParseQuantity(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return 0;
-
-        var normalized = text.Trim().Replace(',', '.');
-        return double.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out var value)
-            ? value
-            : 0;
-    }
+        => RecipeTextFormat.TryReadNumber(text ?? string.Empty, out var value) ? value : 0;
 
     // Affichage d'une quantité chargée : pas de zéro inutile, point décimal neutre.
     private static string FormatQuantity(double quantity)

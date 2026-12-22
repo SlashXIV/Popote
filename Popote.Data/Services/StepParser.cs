@@ -13,6 +13,7 @@ public static class StepParser
             .Where(s => s.Length > 0)
             .ToList();
 
+    // « 2-3 minutes de repos » et « 1.5 L d'eau » sont du texte, pas une numérotation.
     private static string StripLeadingNumber(string line)
-        => Regex.Replace(line, @"^\s*\d+\s*[.)\-–]\s*", "");
+        => Regex.Replace(line, @"^\s*\d+\s*(?:[.)](?!\d)|[\-–](?!\s*\d))\s*", "");
 }

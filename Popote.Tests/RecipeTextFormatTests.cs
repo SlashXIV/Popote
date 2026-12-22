@@ -69,6 +69,8 @@ public class RecipeTextFormatTests
     [InlineData("1 ½ c. à soupe", 1.5, "c. à soupe")]
     [InlineData("1½", 1.5, null)]
     [InlineData("3/4 L", 0.75, "L")]
+    [InlineData("1 000 g", 1000, "g")]
+    [InlineData("1\u202F500 g", 1500, "g")]
     [InlineData("pincée", 0, "pincée")]
     [InlineData("", 0, null)]
     public void Parse_Quantites_EtUnitesSynonymes(string amount, double quantity, string? unit)
