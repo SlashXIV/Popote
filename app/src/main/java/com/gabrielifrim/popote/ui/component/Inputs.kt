@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
@@ -108,7 +109,7 @@ fun SwitchRow(title: String, help: String, checked: Boolean, onChange: (Boolean)
             PopoteText(help, style = PopoteTheme.type.small, color = colors.mute)
         }
         Box(Modifier.size(54.dp, 32.dp).background(if (checked) colors.accent else colors.surface, CircleShape).border(2.dp, if (checked) colors.accent else colors.mute, CircleShape).padding(5.dp)) {
-            Box(Modifier.offset(x = knob).size(22.dp).background(if (checked) colors.onAccent else colors.mute, CircleShape))
+            Box(Modifier.offset { IntOffset(knob.roundToPx(), 0) }.size(22.dp).background(if (checked) colors.onAccent else colors.mute, CircleShape))
         }
     }
 }

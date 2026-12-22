@@ -331,6 +331,10 @@ private fun IngredientSheet(initial: IngredientLine?, catalog: List<IngredientEn
 }
 
 @Composable
-private fun Choices(options: List<String>, selected: String?, onPick: (String) -> Unit) = Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-    for (option in options) Chip(option, option == selected, { onPick(option) })
+private fun Choices(options: List<String>, selected: String?, onPick: (String) -> Unit) {
+    // Le choix fait à l'ouverture passe devant : « pièce » serait hors de l'écran.
+    val first = remember { selected }
+    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+        for (option in options.sortedByDescending { it == first }) Chip(option, option == selected, { onPick(option) })
+    }
 }

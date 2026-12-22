@@ -176,8 +176,12 @@ fun CookScreen(app: PopoteApp, id: Long, servings: Int, startStep: Int, onExit: 
                     PopoteText(progress, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, PopoteTheme.type.small, PopoteTheme.colors.mute)
                 }
                 StepText(current, start)
-                val shown = current.ingredients + if (step == 0) state.uncited.map { StepIngredient(it, shared = true) } else emptyList()
-                if (shown.isNotEmpty()) Ingredients(shown, falling, pour = { pour.value }, potCenter, bowls)
+                if (current.ingredients.isNotEmpty()) Ingredients(current.ingredients, falling, pour = { pour.value }, potCenter, bowls)
+                if (step == 0 && state.uncited.isNotEmpty()) {
+                    // Aucune étape ne les cite : on le dit dès le début, plutôt que de les découvrir à la fin.
+                    PopoteText(stringResource(R.string.cook_uncited), style = PopoteTheme.type.strong, color = PopoteTheme.colors.mute)
+                    Ingredients(state.uncited.map { StepIngredient(it, shared = false) }, emptyList(), pour = { 0f }, potCenter, bowls)
+                }
                 TextButton(stringResource(R.string.timer_other)) { custom = true }
             }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {

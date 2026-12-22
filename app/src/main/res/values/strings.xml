@@ -260,6 +260,7 @@
     <string name="cook_next">Étape suivante</string>
     <string name="cook_previous">Étape précédente</string>
     <string name="cook_serve">À table</string>
+    <string name="cook_uncited">Aussi dans la recette, sans étape précise</string>
     <string name="cook_in_all">%1$s en tout</string>
     <plurals name="cook_touch_duration">
         <item quantity="one">Touche la durée pour lancer le minuteur.</item>
