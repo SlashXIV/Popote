@@ -8,10 +8,10 @@
 sans compte · sans cloud · sans publicité</p>
 
 <p align="center">
-  <img src="design/screenshots/liste.webp" width="200" alt="Recettes : cartes avec photo, portions, temps et bols de couleur par rayon">
-  <img src="design/screenshots/detail.webp" width="200" alt="Détail d’une recette : photo, tags, portions ajustables et mise en place des ingrédients">
-  <img src="design/screenshots/cuisson.webp" width="200" alt="Mode cuisson : numéro d’étape en très grand, bols de progression et minuteur">
-  <img src="design/screenshots/courses.webp" width="200" alt="Courses : articles rangés par rayon, cases en forme de bol, articles cochés barrés">
+  <img src="design/screenshots/liste.webp" width="200" alt="Accueil : le plat prévu ce soir, puis les recettes, chacune illustrée par ses ingrédients dans leurs bols">
+  <img src="design/screenshots/detail.webp" width="200" alt="Fiche d’une recette : couverture dessinée, portions ajustables et mise en place en bols">
+  <img src="design/screenshots/cuisson.webp" width="200" alt="Cuisson : la cocotte qui se remplit, l’étape en grand, ses ingrédients et leurs quantités, un minuteur en cours">
+  <img src="design/screenshots/table.webp" width="200" alt="À table à 20 h : le déroulé de deux plats, heure par heure, et ce qui cuit tout seul">
 </p>
 
 ---
