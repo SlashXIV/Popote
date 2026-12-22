@@ -6,6 +6,22 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [1.5.1] — 2026-12-22 — Corrections
+
+### Fixed
+- Une étape qui commence par un intervalle ou un nombre décimal perdait son début : « 2-3 minutes
+  de repos » s'affichait « 3 minutes de repos », et l'import l'enregistrait ainsi.
+- « 1 000 g » était importé comme 1 g.
+- Les photos d'un autre format que JPEG ou PNG (HEIC, WebP…) étaient mises dans la sauvegarde mais
+  ignorées à la restauration.
+- Le minuteur affichait « 30:00 » pour 90 minutes : les heures apparaissent (« 1:30:00 »).
+- Courses de la semaine : une recette prévue deux fois compte deux fois.
+- La recherche ignore la casse et les accents (« crepe » trouve « Crêpes »).
+
+### Security
+- Les recettes ne partent plus dans la sauvegarde cloud d'Android ; le transfert direct vers un
+  nouveau téléphone reste possible.
+
 ## [1.5.0] — 2026-10-23 — Sauvegarde complète, import multiple
 
 ### Added
