@@ -40,13 +40,16 @@ public class BackupArchiveTests : IDisposable
         return (r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1));
     }
 
-    [Fact]
-    public void AllerRetour_BaseEtPhotos_CheminsReecrits()
+    [Theory]
+    [InlineData("recipe_abc.jpg")]
+    [InlineData("recipe_abc.heic")]
+    [InlineData("recipe_abc.webp")]
+    public void AllerRetour_BaseEtPhotos_CheminsReecrits(string photoName)
     {
         var oldPhone = Dir("ancien");
-        var photo = Path.Combine(oldPhone, "recipe_abc.jpg");
+        var photo = Path.Combine(oldPhone, photoName);
         File.WriteAllBytes(photo, new byte[] { 1, 2, 3 });
-        CreateDb(Path.Combine(oldPhone, BackupArchive.DbName), "Tarte", "/data/user/0/onl.nci.popote/files/recipe_abc.jpg");
+        CreateDb(Path.Combine(oldPhone, BackupArchive.DbName), "Tarte", "/data/user/0/onl.nci.popote/files/" + photoName);
 
         var archive = Path.Combine(_root, "sauvegarde.zip");
         using (var f = File.Create(archive))
@@ -57,7 +60,7 @@ public class BackupArchiveTests : IDisposable
 
         var (title, path) = ReadRecipe(Path.Combine(newPhone, BackupArchive.DbName));
         Assert.Equal("Tarte", title);
-        Assert.Equal(Path.Combine(newPhone, "recipe_abc.jpg"), path);
+        Assert.Equal(Path.Combine(newPhone, photoName), path);
         Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(path!));
     }
 

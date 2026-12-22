@@ -103,12 +103,10 @@ public static class BackupArchive
     public static string LocalPhotoPath(string photoPath, string appDir)
         => Path.Combine(appDir, Path.GetFileName(photoPath.Replace('\\', '/')));
 
+    // Toute extension : la photo garde celle d'origine (.heic, .webp…).
     private static bool IsPhotoName(string name)
         => name.StartsWith("recipe_", StringComparison.Ordinal)
-           && name == Path.GetFileName(name) // pas de sous-dossier ni de « .. » dans l'archive
-           && (name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
-               || name.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
-               || name.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
+           && name == Path.GetFileName(name); // pas de sous-dossier ni de « .. » dans l'archive
 
     private static void ExtractPhotos(string source, string appDir)
     {
