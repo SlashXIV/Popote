@@ -28,9 +28,6 @@ public class RecipeService
             .AsSplitQuery()
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(r => r.Title.Contains(search));
-
         // Filtre ET : la recette doit porter CHACUN des tags sélectionnés.
         if (tags is not null)
         {
@@ -49,7 +46,10 @@ public class RecipeService
             _ => query.OrderByDescending(r => r.IsFavorite).ThenByDescending(r => r.CreatedAt), // Favoris
         };
 
-        return await query.ToListAsync();
+        var recipes = await query.ToListAsync();
+        return string.IsNullOrWhiteSpace(search)
+            ? recipes
+            : recipes.Where(r => TitleSearch.Matches(r.Title, search)).ToList();
     }
 
     // Bascule rapidement l'état favori d'une recette (depuis la page détail).
