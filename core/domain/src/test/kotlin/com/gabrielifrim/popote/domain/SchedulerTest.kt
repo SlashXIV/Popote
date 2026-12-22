@@ -16,6 +16,11 @@ class SchedulerTest {
         assertThat(rest.map { it.minutes to it.handsOn }).containsExactly(3 to true, 60 to false, 3 to true).inOrder()
     }
 
+    @Test
+    fun prechauffer_ne_retarde_pas_la_suite() {
+        assertThat(Scheduler.time(recipe(10, 15, "Préchauffer le four à 200 °C.", "Couper.", "Cuire 15 minutes.")).map { it.minutes to it.handsOn }).containsExactly(1 to true, 9 to true, 15 to false).inOrder()
+    }
+
     private fun step(minutes: Int, handsOn: Boolean, index: Int = 0) = TimedStep(index, "", minutes, handsOn, false)
 
     @Test
@@ -24,6 +29,7 @@ class SchedulerTest {
         val rice = listOf(step(2, true, 0), step(12, false, 1))
         val slots = Scheduler.plan(listOf(curry, rice), serveAt = 1200)
         assertThat(slots.maxOf { it.end }).isEqualTo(1200)
+        assertThat(Scheduler.length(listOf(curry, rice))).isEqualTo(32)
         assertThat(slots.map { listOf(it.dish, it.step.step, it.start, it.end) }).containsExactly(
             listOf(0, 0, 1168, 1178), listOf(0, 1, 1178, 1198), listOf(1, 0, 1186, 1188), listOf(1, 1, 1188, 1200), listOf(0, 2, 1198, 1200),
         ).inOrder()

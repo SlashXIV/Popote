@@ -13,13 +13,13 @@
 
     <!-- Démarrage -->
     <string name="start_failed_title">Tes recettes n’ont pas pu être reprises</string>
-    <string name="start_failed_text">Rien n’est perdu : l’ancien carnet est intact sur le téléphone. Libère un peu d’espace si le stockage est plein, puis réessaie.</string>
+    <string name="start_failed_text">Rien n’est perdu\u00A0: l’ancien carnet est intact sur le téléphone. Libère un peu d’espace si le stockage est plein, puis réessaie.</string>
 
     <!-- Accueil -->
     <string name="home_title">Recettes</string>
     <string name="home_search_hint">Titre ou ingrédient</string>
     <string name="home_tonight">Ce soir, %1$s</string>
-    <string name="home_suggestion">Rien de prévu ce soir. Pourquoi pas ce favori ?</string>
+    <string name="home_suggestion">Rien de prévu ce soir. Pourquoi pas ce favori\u00A0?</string>
     <string name="home_for_servings">Prévu pour %1$s</string>
     <string name="home_favorites">Favoris</string>
     <string name="home_empty_title">Ta première recette</string>
@@ -37,9 +37,9 @@
     <string name="recipe_step_spoken">Étape %1$d. %2$s</string>
 
     <!-- Durées et portions -->
-    <string name="minutes">%1$d min</string>
-    <string name="hours">%1$d h</string>
-    <string name="hours_minutes">%1$d h %2$02d</string>
+    <string name="minutes">%1$d\u00A0min</string>
+    <string name="hours">%1$d\u00A0h</string>
+    <string name="hours_minutes">%1$d\u00A0h\u00A0%2$02d</string>
     <plurals name="servings">
         <item quantity="one">%1$d portion</item>
         <item quantity="other">%1$d portions</item>
@@ -63,7 +63,7 @@
     <string name="add_paste">Coller un texte</string>
     <string name="add_paste_help">Une recette ou tout un carnet, mis en forme par une IA</string>
     <string name="sort_title">Ranger les recettes</string>
-    <string name="sort_by">Rangées par : %1$s</string>
+    <string name="sort_by">Rangées par\u00A0: %1$s</string>
     <string name="sort_favorites">Favoris d’abord</string>
     <string name="sort_recent">Les plus récentes</string>
     <string name="sort_title_order">Titre</string>
@@ -74,7 +74,7 @@
     <string name="recipe_share">Partager</string>
     <string name="recipe_share_help">En texte, aux portions affichées</string>
     <string name="recipe_delete">Supprimer la recette</string>
-    <string name="recipe_deleted">« %1$s » supprimée</string>
+    <string name="recipe_deleted">«\u00A0%1$s\u00A0» supprimée</string>
     <string name="recipe_shop">Ajouter aux courses</string>
     <string name="recipe_shop_update">Mettre à jour les courses</string>
     <string name="recipe_shopped">Dans les courses, pour %1$s</string>
@@ -90,7 +90,7 @@
     <string name="week_shopped">Les repas de la semaine sont dans les courses</string>
     <string name="week_open_recipe">Ouvrir la recette</string>
     <string name="week_remove">Retirer de la semaine</string>
-    <string name="week_removed">« %1$s » retiré de la semaine</string>
+    <string name="week_removed">«\u00A0%1$s\u00A0» retiré de la semaine</string>
 
     <!-- Courses -->
     <string name="shopping_title">Courses</string>
@@ -110,11 +110,11 @@
 
     <!-- Cuisiner avec -->
     <string name="cookwith_title">Cuisiner avec</string>
-    <string name="cookwith_help">Touche ce que tu as sous la main : Popote trouve les recettes possibles.</string>
+    <string name="cookwith_help">Touche ce que tu as sous la main\u00A0: Popote trouve les recettes possibles.</string>
     <string name="cookwith_hint">Un ingrédient</string>
     <string name="cookwith_unknown">Aucune recette n’utilise cet ingrédient.</string>
     <string name="cookwith_complete">Tu as tout ce qu’il faut</string>
-    <string name="cookwith_missing_names">Il manque : %1$s</string>
+    <string name="cookwith_missing_names">Il manque\u00A0: %1$s</string>
     <plurals name="cookwith_missing">
         <item quantity="one">Il manque %1$d ingrédient</item>
         <item quantity="other">Il manque %1$d ingrédients</item>
@@ -144,7 +144,7 @@
     <string name="edit_new_tag">Nouveau tag</string>
     <string name="edit_add_tag">Ajouter le tag</string>
     <string name="edit_notes_hint">Moins de sel la prochaine fois</string>
-    <string name="leave_title">Enregistrer tes changements ?</string>
+    <string name="leave_title">Enregistrer tes changements\u00A0?</string>
     <string name="leave_text">Cette recette a été modifiée.</string>
     <string name="leave_discard">Quitter sans enregistrer</string>
     <string name="leave_continue">Continuer la saisie</string>
@@ -177,10 +177,10 @@
     <string name="ai_copied">Consignes copiées</string>
     <string name="ai_filled">Recette remplie, relis avant d’enregistrer</string>
     <string name="ai_no_tags">aucun pour l’instant</string>
-    <string name="ai_ask_new">Ma recette (texte, photo ou lien) :</string>
-    <string name="ai_ask_remodel">Voici ma recette actuelle, à remodeler selon ma demande :</string>
-    <string name="ai_ask_many">Mes recettes, à rendre à la suite (un bloc par recette, chacun commençant par « # Titre ») :</string>
-    <string name="ai_instructions">Aide-moi à préparer une recette pour mon app de cuisine Popote.\nRéponds UNIQUEMENT avec un bloc au format ci-dessous, sans rien avant ni après.\n\nRègles :\n- Une ligne par ingrédient : « - quantité unité | nom | rayon ».\n- Quantité en chiffres (250, 1,5 ou ½) ; laisse-la vide pour « selon le goût ».\n- Unités autorisées : %1$s. Pas d’unité pour un simple compte (« - 3 | Œufs | Crèmerie »).\n- Rayons autorisés : %2$s.\n- Tags, de préférence parmi ceux-ci : %3$s.\n- Étapes courtes, une par ligne, numérotées.\n- Durées en minutes.\n\nFormat :\n# Titre de la recette\nPortions : 4\nPréparation : 15 min\nCuisson : 30 min\nTags : Dessert, Rapide\n## Ingrédients\n- 250 g | Farine | Épicerie\n- 3 | Œufs | Crèmerie\n## Étapes\n1. Première étape.\n2. Deuxième étape.\n## Notes\nFacultatif.\n</string>
+    <string name="ai_ask_new">Ma recette (texte, photo ou lien)\u00A0:</string>
+    <string name="ai_ask_remodel">Voici ma recette actuelle, à remodeler selon ma demande\u00A0:</string>
+    <string name="ai_ask_many">Mes recettes, à rendre à la suite (un bloc par recette, chacun commençant par «\u00A0# Titre\u00A0»)\u00A0:</string>
+    <string name="ai_instructions">Aide-moi à préparer une recette pour mon app de cuisine Popote.\nRéponds UNIQUEMENT avec un bloc au format ci-dessous, sans rien avant ni après.\n\nRègles\u00A0:\n- Une ligne par ingrédient\u00A0: «\u00A0- quantité unité | nom | rayon\u00A0».\n- Quantité en chiffres (250, 1,5 ou ½)\u00A0; laisse-la vide pour «\u00A0selon le goût\u00A0».\n- Unités autorisées\u00A0: %1$s. Pas d’unité pour un simple compte («\u00A0- 3 | Œufs | Crèmerie\u00A0»).\n- Rayons autorisés\u00A0: %2$s.\n- Tags, de préférence parmi ceux-ci\u00A0: %3$s.\n- Étapes courtes, une par ligne, numérotées.\n- Durées en minutes.\n\nFormat\u00A0:\n# Titre de la recette\nPortions\u00A0: 4\nPréparation\u00A0: 15 min\nCuisson\u00A0: 30 min\nTags\u00A0: Dessert, Rapide\n## Ingrédients\n- 250 g | Farine | Épicerie\n- 3 | Œufs | Crèmerie\n## Étapes\n1. Première étape.\n2. Deuxième étape.\n## Notes\nFacultatif.\n</string>
 
     <!-- Import -->
     <string name="import_title">Coller un texte</string>
@@ -202,13 +202,13 @@
         <item quantity="one">%1$d ingrédient</item>
         <item quantity="other">%1$d ingrédients</item>
     </plurals>
-    <string name="warn_title">Le titre manque : ajoute une ligne « # Titre ».</string>
-    <string name="warn_servings">Portions non précisées : %1$d par défaut.</string>
-    <string name="warn_bad_servings">Ligne %1$d, portions illisibles : « %2$s ».</string>
-    <string name="warn_duration">Ligne %1$d, durée illisible : « %2$s ».</string>
-    <string name="warn_quantity">Ligne %1$d, quantité à vérifier : « %2$s ».</string>
-    <string name="warn_unit">Ligne %1$d, unité inconnue gardée telle quelle : « %2$s ».</string>
-    <string name="warn_aisle">Ligne %1$d, rayon inconnu rangé dans Divers : « %2$s ».</string>
+    <string name="warn_title">Le titre manque\u00A0: ajoute une ligne «\u00A0# Titre\u00A0».</string>
+    <string name="warn_servings">Portions non précisées\u00A0: %1$d par défaut.</string>
+    <string name="warn_bad_servings">Ligne %1$d, portions illisibles\u00A0: «\u00A0%2$s\u00A0».</string>
+    <string name="warn_duration">Ligne %1$d, durée illisible\u00A0: «\u00A0%2$s\u00A0».</string>
+    <string name="warn_quantity">Ligne %1$d, quantité à vérifier\u00A0: «\u00A0%2$s\u00A0».</string>
+    <string name="warn_unit">Ligne %1$d, unité inconnue gardée telle quelle\u00A0: «\u00A0%2$s\u00A0».</string>
+    <string name="warn_aisle">Ligne %1$d, rayon inconnu rangé dans Divers\u00A0: «\u00A0%2$s\u00A0».</string>
     <string name="warn_no_ingredients">Aucun ingrédient reconnu.</string>
     <string name="warn_no_steps">Aucune étape reconnue.</string>
 
@@ -239,7 +239,7 @@
     <string name="backup_failed">L’opération a échoué, rien n’a changé. Vérifie l’espace libre et réessaie.</string>
     <string name="backup_restore">Restaurer une sauvegarde</string>
     <string name="backup_restore_help">Celles de Popote 1 fonctionnent aussi</string>
-    <string name="restore_title">Remplacer tes recettes ?</string>
+    <string name="restore_title">Remplacer tes recettes\u00A0?</string>
     <string name="restore_found">La sauvegarde contient %1$s et %2$s.</string>
     <string name="restore_warning">Les recettes, la semaine et les courses de ce téléphone seront remplacées. Popote va redémarrer.</string>
     <string name="restore_confirm">Remplacer par la sauvegarde</string>
@@ -290,7 +290,7 @@
     <string name="web_review">Relire et enregistrer</string>
     <string name="web_no_recipe">La page de %1$s ne contient pas de recette lisible. Copie son texte et colle-le dans Popote.</string>
     <string name="web_unreachable">Page inaccessible. Vérifie la connexion et l’adresse, puis réessaie.</string>
-    <string name="web_off">L’import par lien est coupé : Popote n’utilise pas Internet. Tu peux le rallumer, ou coller le texte de la recette.</string>
+    <string name="web_off">L’import par lien est coupé\u00A0: Popote n’utilise pas Internet. Tu peux le rallumer, ou coller le texte de la recette.</string>
     <plurals name="web_steps">
         <item quantity="one">%1$d étape</item>
         <item quantity="other">%1$d étapes</item>
@@ -304,25 +304,26 @@
     <string name="table_earlier">Cinq minutes plus tôt</string>
     <string name="table_later">Cinq minutes plus tard</string>
     <string name="table_start">Commence à %1$s</string>
-    <string name="table_too_early">Trop court : au plus tôt %1$s</string>
+    <string name="table_too_early">Trop court\u00A0: au plus tôt %1$s</string>
     <string name="table_add">Ajouter un plat</string>
     <string name="table_add_help">Tout sera prêt en même temps</string>
     <string name="table_remove">Retirer %1$s</string>
     <string name="table_schedule">Le déroulé</string>
-    <string name="table_about">≈ %1$d min</string>
-    <string name="table_estimated">≈ : durée estimée d’après les temps de la recette. Écris « 10 min » dans l’étape pour la fixer.</string>
-    <string name="table_one_oven">Popote ne sait pas combien de fours ou de feux tu as : vérifie que les cuissons ne se gênent pas.</string>
+    <string name="table_about">≈\u00A0%1$d\u00A0min</string>
+    <string name="table_alone">%1$s sans surveiller</string>
+    <string name="table_estimated">≈\u00A0: durée estimée d’après les temps de la recette. Écris «\u00A010 min\u00A0» dans l’étape pour la fixer.</string>
+    <string name="table_one_oven">Popote ne sait pas combien de fours ou de feux tu as\u00A0: vérifie que les cuissons ne se gênent pas.</string>
     <string name="table_follow">Me prévenir à chaque étape</string>
     <string name="table_now">Ouvrir l’étape en cours</string>
     <string name="table_next">Prochaine étape à %1$s</string>
     <string name="table_stop">Arrêter les rappels</string>
-    <string name="table_alone_spoken">De %1$s à %2$s, sans surveiller : %3$s</string>
+    <string name="table_alone_spoken">De %1$s à %2$s, sans surveiller\u00A0: %3$s</string>
     <string name="channel_plan">Étapes du repas</string>
 
     <!-- Carnet -->
     <string name="served_title">À table</string>
     <string name="served_at">Servi à %1$s, %2$s</string>
-    <string name="served_note">Une remarque pour la prochaine fois ?</string>
+    <string name="served_note">Une remarque pour la prochaine fois\u00A0?</string>
     <string name="served_photo">Prendre le plat en photo</string>
     <string name="served_photo_again">Reprendre la photo</string>
     <string name="served_keep">Garder dans le carnet</string>
@@ -338,7 +339,7 @@
     </plurals>
     <string name="journal_since">depuis %1$s</string>
     <string name="journal_last">La dernière fois le %1$s</string>
-    <string name="journal_last_note">Le %1$s : %2$s</string>
+    <string name="journal_last_note">Le %1$s\u00A0: %2$s</string>
     <string name="journal_remove">Retirer du carnet</string>
     <string name="journal_removed">Retiré du carnet</string>
 </resources>

@@ -66,6 +66,7 @@ import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.RecipePicker
 import com.gabrielifrim.popote.ui.component.RecipeRow
 import com.gabrielifrim.popote.ui.cook.rememberSecond
+import com.gabrielifrim.popote.ui.durationLabel
 import com.gabrielifrim.popote.ui.motion.RollingDigits
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.servingsLabel
@@ -98,8 +99,7 @@ class AtTableViewModel(private val app: PopoteApp, recipeId: Long, servings: Int
     val state = combine(menu, app.plans.plan, app.recipes.recipes) { menu, followed, recipes ->
         val dishes = menu.dishes.mapNotNull { dish -> recipes.find { it.id == dish.recipeId }?.let { Dish(it, dish.servings) } }
         val steps = dishes.map { Scheduler.time(it.recipe) }
-        val length = Scheduler.plan(steps, 0).minOfOrNull { -it.start } ?: 0
-        val earliest = (System.currentTimeMillis() / MINUTE + length + 1) * MINUTE
+        val earliest = (System.currentTimeMillis() / MINUTE + Scheduler.length(steps) + 1) * MINUTE
         val serveAt = if (menu.serveAt > 0) menu.serveAt else suggestion(earliest)
         TableState(dishes, serveAt, Scheduler.plan(steps, (serveAt / MINUTE).toInt()), earliest, followed == menu.copy(serveAt = serveAt), recipes.filter { it.steps.isNotEmpty() })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -189,14 +189,13 @@ private fun ServingTime(state: TableState, onShift: (Int) -> Unit) {
 private val DISH_DAY = listOf(Color(0xFF7A2F6B), Color(0xFF9A3B24), Color(0xFF4F6420), Color(0xFF35506B), Color(0xFF7A5A10))
 private val DISH_NIGHT = listOf(Color(0xFFE3A6D3), Color(0xFFF0A48E), Color(0xFFB5CB7C), Color(0xFF9CC3DE), Color(0xFFF2D35A))
 
-/** À gauche, ce que tu fais, une chose à la fois. À droite, ce qui cuit tout seul. */
+/** À gauche, ce qu'il faut faire ou lancer, dans l'ordre. À droite, ce qui cuit tout seul, et combien de temps. */
 @Composable
 private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot) -> Unit) {
     val colors = PopoteTheme.colors
     val dishColors = if (colors.night) DISH_NIGHT else DISH_DAY
     val alone = state.slots.filter { !it.step.handsOn }
-    val asList = LocalDensity.current.fontScale > 1.4f || state.slots.none { it.step.handsOn }
-    val rows = if (asList) state.slots else state.slots.filter { it.step.handsOn }
+    val rows = state.slots // une cuisson aussi se lance : elle a sa ligne, et sa barre dit combien de temps elle dure
     // Chaque ligne dure jusqu'à la suivante : plus haute si l'attente est longue, sans devenir un désert.
     val heights = rows.mapIndexed { i, slot -> (((rows.getOrNull(i + 1)?.start ?: slot.end) - slot.start) * 3.4f).coerceIn(62f, 130f).dp }
     val lanes = remember(alone) { lanes(alone) }
@@ -212,12 +211,13 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
                     PopoteText(clock(slot.start * MINUTE), Modifier.widthIn(min = 44.dp).padding(top = 10.dp), PopoteTheme.type.quantity, if (on) colors.accent else colors.mute)
                     val shape = RoundedCornerShape(14.dp)
                     Column(
-                        Modifier.weight(1f).clip(shape).background(if (past) colors.background else colors.surface).border(if (on) 3.dp else 1.5.dp, if (on) colors.highlight else if (past) colors.line else color, shape)
+                        Modifier.weight(1f).clip(shape).background(if (past) colors.background else colors.surface).border(if (on) 3.dp else 1.5.dp, if (on) colors.highlight else if (past || !slot.step.handsOn) colors.line else color, shape)
                             .clickable(role = Role.Button) { onOpen(slot) }.padding(horizontal = 12.dp, vertical = 9.dp),
                     ) {
                         PopoteText(slot.step.text, style = PopoteTheme.type.strong, color = if (past) colors.mute else colors.ink, maxLines = 3)
-                        val length = stringResource(if (slot.step.estimated) R.string.table_about else R.string.minutes, slot.step.minutes)
-                        PopoteText(state.dishes[slot.dish].recipe.title + ", " + length, style = PopoteTheme.type.small, color = if (past) colors.mute else color, maxLines = 2)
+                        val length = if (slot.step.estimated) stringResource(R.string.table_about, slot.step.minutes) else durationLabel(slot.step.minutes)
+                        val detail = if (slot.step.handsOn) length else stringResource(R.string.table_alone, length)
+                        PopoteText(state.dishes[slot.dish].recipe.title + ", " + detail, style = PopoteTheme.type.small, color = if (past) colors.mute else color, maxLines = 2)
                     }
                 }
             }
@@ -226,7 +226,7 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
                 PopoteText(stringResource(R.string.cook_serve), style = PopoteTheme.type.section, color = colors.accent)
             }
         }
-        if (!asList && laneCount > 0) Lanes(rows, heights, alone, lanes, laneCount, dishColors, state)
+        if (LocalDensity.current.fontScale <= 1.4f && laneCount > 0) Lanes(rows, heights, alone, lanes, laneCount, dishColors, state)
     }
 }
 

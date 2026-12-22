@@ -22,7 +22,9 @@ object Scheduler {
         val raw = recipe.steps.map { text ->
             val minutes = StepReader.durations(text).sumOf { it.seconds }.takeIf { it > 0 }?.let { (it + 59) / 60 }
             val plain = fold(text)
-            Raw(text, minutes, waiting = WAITING.any { it in plain } && BUSY.none { it in plain } && (minutes != null || "four" in plain || "enfourn" in plain || "mijot" in plain))
+            // Allumer le four ne prend qu'une minute, et il chauffe pendant la suite.
+            if ("prechauff" in plain) Raw(text, 1, waiting = false)
+            else Raw(text, minutes, waiting = WAITING.any { it in plain } && BUSY.none { it in plain } && (minutes != null || "four" in plain || "enfourn" in plain || "mijot" in plain))
         }
         fun share(waiting: Boolean, total: Int?): Int {
             val unknown = raw.count { it.waiting == waiting && it.minutes == null }.takeIf { it > 0 } ?: return 0
@@ -60,6 +62,9 @@ object Scheduler {
         }
         return placed.sortedWith(compareBy(Slot::start, Slot::end))
     }
+
+    /** Le temps qu'il faut, du premier geste au service. */
+    fun length(dishes: List<List<TimedStep>>): Int = -(plan(dishes, 0).minOfOrNull { it.start } ?: 0)
 
     /** La fin la plus tardive, avant [limit], d'une tâche de [minutes] qui ne chevauche aucune autre. */
     private fun latestEnd(limit: Int, minutes: Int, busy: List<Slot>): Int {
