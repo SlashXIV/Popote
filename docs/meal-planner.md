@@ -32,6 +32,6 @@ Nouvelle table `PlannedMeal` (FK vers `Recipe`, suppression en cascade). Premiè
 évolution de schéma gérée par **migration EF Core** (voir `docs/data-migrations.md`).
 
 ## Reste à faire / limites connues
-- Une recette planifiée plusieurs fois dans la semaine n'est comptée **qu'une fois**
-  dans les courses (ids distincts) — à affiner si besoin (multiplier les quantités).
+- Une recette planifiée plusieurs fois compte autant de fois dans les courses (1.5.1,
+  `ShoppingListBuilder.ForMeals`), toujours à ses portions de base.
 - Pas de copie/déplacement d'un repas d'un jour à l'autre, ni de créneaux.

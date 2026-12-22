@@ -30,6 +30,20 @@ public class ShoppingListBuilderTests
     }
 
     [Fact]
+    public void ForMeals_RecettePrevueDeuxFois_CompteDeuxFois()
+    {
+        var farine = Line("Farine", "Épicerie", 100, "g");
+        farine.RecipeId = 1;
+        var lait = Line("Lait", "Crèmerie", 20, "cl");
+        lait.RecipeId = 2;
+
+        var result = ShoppingListBuilder.ForMeals(new[] { 1, 2, 1 }, new[] { farine, lait });
+
+        Assert.Equal(200, result.Single(i => i.Name == "Farine").Quantity);
+        Assert.Equal(20, result.Single(i => i.Name == "Lait").Quantity);
+    }
+
+    [Fact]
     public void Aggregate_UnitesDifferentes_RestentSeparees()
     {
         var result = ShoppingListBuilder.Aggregate(new[]

@@ -19,6 +19,10 @@ public static class ShoppingListBuilder
             .OrderBy(s => s.Aisle)
             .ThenBy(s => s.Name)
             .ToList();
+
+    // Courses de plusieurs repas : une recette prévue deux fois compte deux fois.
+    public static List<ShoppingItem> ForMeals(IEnumerable<int> recipeIds, IEnumerable<RecipeIngredient> lines)
+        => Aggregate(recipeIds.Join(lines, id => id, line => line.RecipeId, (_, line) => line));
 }
 
 // Ligne de liste de courses (résultat agrégé, pas une entité en base).

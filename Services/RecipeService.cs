@@ -250,7 +250,8 @@ public class RecipeService
     // par (nom + unité), on additionne les quantités, et on trie par rayon.
     // C'est typiquement le genre de requête (GroupBy + Sum) qu'on retrouve en data.
     // =========================================================================
-    public async Task<List<ShoppingItem>> BuildShoppingListAsync(IEnumerable<int> recipeIds)
+    // Un identifiant répété (recette prévue plusieurs fois) compte autant de fois.
+    public async Task<List<ShoppingItem>> BuildShoppingListAsync(IReadOnlyList<int> recipeIds)
     {
         using var db = await _factory.CreateDbContextAsync();
 
@@ -260,7 +261,7 @@ public class RecipeService
             .ToListAsync();
 
         // Agrégation pure déléguée à ShoppingListBuilder (testable unitairement).
-        return ShoppingListBuilder.Aggregate(lines);
+        return ShoppingListBuilder.ForMeals(recipeIds, lines);
     }
 
     // =========================================================================

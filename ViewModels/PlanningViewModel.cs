@@ -119,7 +119,7 @@ public partial class PlanningViewModel : ObservableObject
     [RelayCommand]
     private async Task GenerateShoppingListAsync()
     {
-        var ids = Days.SelectMany(d => d.Meals).Select(m => m.RecipeId).Distinct().ToList();
+        var ids = Days.SelectMany(d => d.Meals).Select(m => m.RecipeId).ToList();
 
         ShoppingList.Clear();
         if (ids.Count == 0)
