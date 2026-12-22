@@ -1,40 +1,26 @@
-# Sorties de build .NET
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+*.apk
+*.aab
 
-# Visual Studio / Rider / VS Code
-.vs/
-.vscode/
+# IDE et système
 .idea/
-*.user
-*.suo
-*.userosscache
-*.sln.docstates
-
-# Résultats de tests
-[Tt]est[Rr]esult*/
-*.trx
-
-# Restauration NuGet
-*.nupkg
-*.snupkg
-.nuget/
-
-# Bases SQLite générées localement (la base vit dans AppDataDirectory de l'app)
-*.db3
-*.db
-*.sqlite
-
-# Divers OS
+*.iml
+.vscode/
 .DS_Store
 Thumbs.db
 
-# Exécutables / installeurs égarés (ne rien versionner de binaire non maîtrisé)
-*.exe
-*.msi
+# Bases et sauvegardes : jamais de données personnelles dans le dépôt
+*.db3
+*.db
+*.sqlite
+popote-*.zip
 
-# Clés de signature Android — NE JAMAIS versionner (secrets)
+# Clés de signature Android : NE JAMAIS versionner
 *.keystore
 *.jks
+keystore.properties
