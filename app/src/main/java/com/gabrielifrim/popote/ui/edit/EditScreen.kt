@@ -2,6 +2,7 @@ package com.gabrielifrim.popote.ui.edit
 
 import android.content.ClipData
 import android.net.Uri
+import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,7 +52,10 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.os.BundleCompat
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -84,6 +89,7 @@ import com.gabrielifrim.popote.ui.imports.warningText
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.recipe.ServingsStepper
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
+import java.io.Serializable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -114,7 +120,7 @@ data class Draft(
     val steps: String = "",
     val notes: String = "",
     val photo: String? = null,
-) {
+) : Serializable {
     fun toRecipe(from: Recipe?) = Recipe(
         title = title.trim(), servings = servings, prepMinutes = prep.toIntOrNull()?.takeIf { it > 0 }, cookMinutes = cook.toIntOrNull()?.takeIf { it > 0 },
         tags = tags.toList(), ingredients = lines, steps = StepParser.parse(steps), notes = notes.trim().ifEmpty { null },
@@ -126,7 +132,7 @@ private fun Recipe.toDraft() = Draft(
     title, servings, prepMinutes?.toString().orEmpty(), cookMinutes?.toString().orEmpty(), tags.toSet(), ingredients, steps.joinToString("\n"), notes.orEmpty(), photo,
 )
 
-class EditViewModel(private val app: PopoteApp, private val id: Long) : ViewModel() {
+class EditViewModel(private val app: PopoteApp, private val id: Long, private val saved: SavedStateHandle) : ViewModel() {
     private var original: Recipe? = null
     private var start = Draft()
     var draft by mutableStateOf<Draft?>(null)
@@ -139,11 +145,14 @@ class EditViewModel(private val app: PopoteApp, private val id: Long) : ViewMode
     val changed get() = draft != null && draft != start
 
     init {
+        // Prendre une photo suffit parfois à faire arrêter l'app : la saisie doit l'attendre au retour.
+        val kept = runCatching { saved.get<Bundle>(DRAFT)?.let { it.classLoader = Draft::class.java.classLoader; BundleCompat.getSerializable(it, DRAFT, Draft::class.java) } }.getOrNull()
+        saved.setSavedStateProvider(DRAFT) { Bundle().apply { putSerializable(DRAFT, draft) } }
         viewModelScope.launch {
             original = if (id == 0L) null else app.recipes.recipe(id).first()
             start = original?.toDraft() ?: Draft()
             // Une recette lue sur une page arrive remplie, mais pas encore enregistrée : quitter doit prévenir.
-            draft = if (id == 0L) app.draft?.toDraft() ?: start else start
+            draft = kept ?: if (id == 0L) app.draft?.toDraft() ?: start else start
             app.draft = null
         }
     }
@@ -170,20 +179,22 @@ class EditViewModel(private val app: PopoteApp, private val id: Long) : ViewMode
         if (current.title.isBlank()) { titleMissing = true; return }
         viewModelScope.launch { app.recipes.save(current.toRecipe(original)); start = current; done() }
     }
+
+    private companion object { const val DRAFT = "draft" }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
-    val model = viewModel { EditViewModel(app, id) }
+    val model = viewModel { EditViewModel(app, id, createSavedStateHandle()) }
     val draft = model.draft ?: return
     val catalog by model.catalog.collectAsStateWithLifecycle(emptyList())
     val knownTags by model.tags.collectAsStateWithLifecycle(emptyList())
     val haptics = rememberHaptics()
     val messages = LocalMessages.current
     var leaving by remember { mutableStateOf(false) }
-    var line by remember { mutableStateOf<Int?>(null) } // rang en cours de saisie, -1 pour un nouvel ingrédient
-    var photoSheet by remember { mutableStateOf(false) }
+    var line by rememberSaveable { mutableStateOf<Int?>(null) } // rang en cours de saisie, -1 pour un nouvel ingrédient
+    var photoSheet by rememberSaveable { mutableStateOf(false) }
 
     val leave = { if (model.changed) leaving = true else onBack() }
     val save = { model.save { haptics.confirm(); onBack() } }
@@ -307,10 +318,10 @@ private fun PhotoSheet(app: PopoteApp, hasPhoto: Boolean, onDismiss: () -> Unit,
 /** Un ingrédient : nom (avec le catalogue), quantité et ses fractions, unité, rayon. */
 @Composable
 private fun IngredientSheet(initial: IngredientLine?, catalog: List<IngredientEntity>, onRemove: () -> Unit, onDismiss: () -> Unit, onSave: (IngredientLine) -> Unit) {
-    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var quantity by remember { mutableStateOf(initial?.quantity?.takeIf { it > 0 }?.let { QuantityFormat.label(it, null) }.orEmpty()) }
-    var unit by remember { mutableStateOf(initial?.unit) }
-    var aisle by remember { mutableStateOf(initial?.aisle) }
+    var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
+    var quantity by rememberSaveable { mutableStateOf(initial?.quantity?.takeIf { it > 0 }?.let { QuantityFormat.label(it, null) }.orEmpty()) }
+    var unit by rememberSaveable { mutableStateOf(initial?.unit) }
+    var aisle by rememberSaveable { mutableStateOf(initial?.aisle) }
     var badQuantity by remember { mutableStateOf(false) }
     val known = catalog.find { fold(it.name) == fold(name) }
     val shownAisle = aisle ?: known?.aisle ?: RecipeVocabulary.DEFAULT_AISLE

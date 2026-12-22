@@ -1,6 +1,6 @@
 package com.gabrielifrim.popote.domain
 
-data class IngredientLine(val name: String, val quantity: Double, val unit: String?, val aisle: String)
+data class IngredientLine(val name: String, val quantity: Double, val unit: String?, val aisle: String) : java.io.Serializable
 
 /** Une recette, qu'elle vienne de la base, du formulaire ou d'un texte importé ([id] vaut alors 0). */
 data class Recipe(

@@ -37,7 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -85,11 +87,11 @@ fun dayLabel(at: Long): String {
 
 private fun Recipe.served(): List<Pair<Look, Float>> = ingredients.distinctBy { it.name }.map { line -> Looks.of(line.name, line.aisle).let { it to if (it.shape == Shape.POWDER) .4f else .8f } }
 
-class JournalViewModel(private val app: PopoteApp, private val id: Long) : ViewModel() {
+class JournalViewModel(private val app: PopoteApp, private val id: Long, private val saved: SavedStateHandle) : ViewModel() {
     val state = combine(app.recipes.recipe(id), app.journal.of(id)) { recipe, entries -> recipe?.let { it to entries } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    var photo by mutableStateOf<String?>(null)
+    val photo = saved.getStateFlow<String?>("photo", null)
 
-    fun addPhoto(uri: Uri, failed: () -> Unit) = viewModelScope.launch { runCatching { app.photos.add(uri) }.onSuccess { photo = it }.onFailure { failed() } }
+    fun addPhoto(uri: Uri, failed: () -> Unit) = viewModelScope.launch { runCatching { app.photos.add(uri) }.onSuccess { saved["photo"] = it }.onFailure { failed() } }
 
     /** Dans la portée de l'app : l'écran se ferme en même temps. */
     fun save(entry: CookedEntity) = app.scope.launch { app.journal.upsert(listOf(entry.copy(note = entry.note?.trim()?.ifEmpty { null }))) }
@@ -99,8 +101,9 @@ class JournalViewModel(private val app: PopoteApp, private val id: Long) : ViewM
 /** Le plat est servi : l'assiette se pose, et le carnet propose d'en garder une trace. */
 @Composable
 fun ServedScreen(app: PopoteApp, id: Long, servings: Int, onDone: () -> Unit) {
-    val model = viewModel { JournalViewModel(app, id) }
+    val model = viewModel { JournalViewModel(app, id, createSavedStateHandle()) }
     val (recipe, _) = model.state.collectAsStateWithLifecycle().value ?: return
+    val photo by model.photo.collectAsStateWithLifecycle()
     val at = rememberSaveable { System.currentTimeMillis() }
     var note by rememberSaveable { mutableStateOf("") }
     val haptics = rememberHaptics()
@@ -117,24 +120,23 @@ fun ServedScreen(app: PopoteApp, id: Long, servings: Int, onDone: () -> Unit) {
 
     PushedScreen(
         stringResource(R.string.served_title), onDone,
-        bottom = { PopoteButton(stringResource(R.string.served_keep), { haptics.confirm(); model.save(CookedEntity(recipeId = id, at = at, servings = servings, note = note, photo = model.photo)); messages.show(saved); onDone() }, Modifier.fillMaxWidth()) },
+        bottom = { PopoteButton(stringResource(R.string.served_keep), { haptics.confirm(); model.save(CookedEntity(recipeId = id, at = at, servings = servings, note = note, photo = photo)); messages.show(saved); onDone() }, Modifier.fillMaxWidth()) },
     ) {
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
             val shape = Modifier.widthIn(max = 300.dp).fillMaxWidth(.8f).aspectRatio(1f).graphicsLayer { val k = .72f + .28f * landing.value; scaleX = k; scaleY = k; alpha = landing.value.coerceIn(0f, 1f) }
-            val photo = model.photo
-            if (photo == null) Plate(recipe.served(), shape) else Photo(photo, shape.clip(CircleShape))
+            photo?.let { Photo(it, shape.clip(CircleShape)) } ?: Plate(recipe.served(), shape)
             PopoteText(recipe.title, style = PopoteTheme.type.title, align = TextAlign.Center)
             PopoteText(stringResource(R.string.served_at, clock(at), servingsLabel(servings)), color = PopoteTheme.colors.mute, align = TextAlign.Center)
         }
         Field(note, { note = it }, stringResource(R.string.served_note), Modifier.fillMaxWidth(), stringResource(R.string.edit_notes_hint), minLines = 2, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
-        PopoteButton(stringResource(if (model.photo == null) R.string.served_photo else R.string.served_photo_again), { runCatching { shoot.launch(target) }.onFailure { messages.show(noCamera) } }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
+        PopoteButton(stringResource(if (photo == null) R.string.served_photo else R.string.served_photo_again), { runCatching { shoot.launch(target) }.onFailure { messages.show(noCamera) } }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
     }
 }
 
 /** Le carnet d'une recette : chaque fois qu'elle a été servie, et ce qu'on en a dit. */
 @Composable
 fun JournalScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
-    val model = viewModel { JournalViewModel(app, id) }
+    val model = viewModel { JournalViewModel(app, id, createSavedStateHandle()) }
     val (recipe, entries) = model.state.collectAsStateWithLifecycle().value ?: return
     var open by remember { mutableStateOf<CookedEntity?>(null) }
     val messages = LocalMessages.current

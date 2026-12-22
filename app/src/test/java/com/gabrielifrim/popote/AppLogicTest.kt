@@ -1,5 +1,6 @@
 package com.gabrielifrim.popote
 
+import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.plan.Cue
 import com.gabrielifrim.popote.plan.due
 import com.gabrielifrim.popote.timer.KitchenTimer
@@ -7,10 +8,15 @@ import com.gabrielifrim.popote.timer.decodeTimer
 import com.gabrielifrim.popote.timer.encode
 import com.gabrielifrim.popote.ui.drawing.Looks
 import com.gabrielifrim.popote.ui.drawing.Shape
+import com.gabrielifrim.popote.ui.edit.Draft
 import com.gabrielifrim.popote.ui.motion.MotionLevel
 import com.gabrielifrim.popote.ui.motion.motionLevelOf
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
 import org.junit.Test
 
 class AppLogicTest {
@@ -33,6 +39,13 @@ class AppLogicTest {
         val cues = listOf(cue(0, "Étaler"), cue(3_600_000, "Enfourner"), cue(3_600_000, "Émincer"), cue(4_000_000, "Servir"))
         assertThat(due(cues, 3_600_500).map { it.text }).containsExactly("Enfourner", "Émincer").inOrder()
         assertThat(due(cues, 3_000_000)).isEmpty() // un rappel vieux de plus de dix minutes ne sert plus
+    }
+
+    @Test
+    fun un_brouillon_survit_a_l_arret_de_l_app() {
+        val draft = Draft("Tarte", 6, "20", "35", setOf("Dessert"), listOf(IngredientLine("Pommes", 4.0, null, "Fruits & légumes")).map { it.copy() }, "Couper.\nEnfourner.", "", "recipe_a.jpg")
+        val bytes = ByteArrayOutputStream().also { ObjectOutputStream(it).writeObject(draft) }.toByteArray()
+        assertThat(ObjectInputStream(ByteArrayInputStream(bytes)).readObject()).isEqualTo(draft)
     }
 
     @Test
