@@ -10,20 +10,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -41,9 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.gabrielifrim.popote.R
@@ -87,12 +93,17 @@ fun TabScreen(tab: Tab, onTab: (Tab) -> Unit, bottom: (@Composable () -> Unit)? 
     }
 }
 
-/** Le fond, sous l'heure et la batterie : le texte qui défile ne s'y mêle pas. */
+/** Un fond sous l'heure et la batterie : ce qui défile ne s'y mêle pas. */
 @Composable
-fun StatusBarVeil(alpha: () -> Float = { 1f }) {
-    val background = PopoteTheme.colors.background
-    Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).drawBehind { drawRect(background, alpha = alpha()) })
-}
+fun StatusBarVeil(color: Color) = Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(color))
+
+/** Hauteur d'une couverture en tête d'écran : [upright] debout, un tiers de l'écran au plus quand le téléphone est couché. */
+@Composable
+fun coverHeight(upright: Dp): Dp = with(LocalDensity.current) { minOf(upright, (LocalWindowInfo.current.containerSize.height * .33f).toDp()) }
+
+/** Une ombre en haut d'une image : l'heure et la batterie, en clair, s'y lisent quelle que soit la photo. */
+@Composable
+fun PictureScrim() = Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xB01E0818), Color(0x001E0818)))).windowInsetsPadding(WindowInsets.statusBars).height(28.dp))
 
 /** L'heure et la batterie, en clair ([light]) sur une zone ou une couverture. Chaque écran le dit en arrivant. */
 @Composable

@@ -20,10 +20,10 @@
     <string name="home_search_hint">Titre ou ingrédient</string>
     <string name="home_tonight">Ce soir, %1$s</string>
     <string name="home_suggestion">Rien de prévu ce soir. Pourquoi pas ce favori\u00A0?</string>
-    <string name="home_for_servings">Prévu pour %1$s</string>
     <string name="home_favorites">Favoris</string>
+    <string name="home_favorite">en favori</string>
     <string name="home_empty_title">Ta première recette</string>
-    <string name="home_empty_text">Tes recettes apparaîtront ici, chacune avec sa couverture.</string>
+    <string name="home_empty_text">Tes recettes apparaîtront ici, chacune avec sa couverture et ses rayures.</string>
     <string name="home_no_match_title">Aucune recette trouvée</string>
     <string name="home_no_match_text">Essaie un autre mot, ou retire un filtre.</string>
 

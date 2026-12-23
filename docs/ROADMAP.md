@@ -48,7 +48,7 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 | R1 | planche des choix (https://claude.ai/artifact/GR5ZRnXzCzdKyF3C3veip5) : Bricolage resserrée, aubergine en grandes zones, rayures en travers, torchon des couvertures aux rayures du plat | choisi par l'auteur le 23/12/2026 |
 | R2 | planche complète : https://claude.ai/artifact/6HfLKM1fcRmmF35PoeNPpi (source `.claude/outils/refonte/complete/`) | validée le 23/12/2026 : logo inchangé, passage en ourlet entre les écrans |
 | R3 | fondations : couleurs, trois polices, trois formes (`Shapes.kt`), rayures et torchon (`Stripes.kt`), zone aubergine (`OnZone`, `ZoneHeader`), composants ; écrans raccordés, pas encore recomposés | fait le 23/12/2026, 10 tests dans `:app` dont 2 pour les rayures, 200 % et téléphone couché vus à l'écran |
-| R4 | Accueil et fiche (les boutons flottants recouvrent les portions au défilement : à corriger) | |
+| R4 | accueil : plat du soir en affiche, recettes bord à bord, filtres en mots soulignés ; fiche : quantité avant le nom, bols sur le torchon du plat, barre pleine au défilement | fait le 23/12/2026 ; 200 %, téléphone couché et sans animations vus à l'écran ; défilement au moins aussi fluide qu'avant (émulateur) |
 | R5 | Semaine et courses | |
 | R6 | Cuisiner, À table, servi et carnet ; les couleurs de plat en dur (`DISH_DAY`, `DISH_NIGHT`) laissent la place aux rayures | |
 | R7 | Écrire, imports, Cuisiner avec, Réglages, premier lancement | |

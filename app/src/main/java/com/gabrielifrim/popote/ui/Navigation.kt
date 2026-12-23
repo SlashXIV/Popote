@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -57,16 +58,24 @@ private val LocalScreen = compositionLocalOf<AnimatedVisibilityScope?> { null }
 private const val COOK = "cook/{id}/{servings}/{step}"
 
 /** La couverture d'une recette, la même de la liste à la fiche : elle vole de l'une à l'autre. */
+@Composable
+fun Modifier.sharedCover(recipeId: Long): Modifier = shared("couverture-$recipeId")
+
+/** Son ourlet l'accompagne. */
+@Composable
+fun Modifier.sharedHem(recipeId: Long): Modifier = shared("ourlet-$recipeId")
+
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun Modifier.sharedCover(recipeId: Long): Modifier {
+private fun Modifier.shared(key: String): Modifier {
     val shared = LocalShared.current ?: return this
     val screen = LocalScreen.current ?: return this
     if (!LocalMotionLevel.current.decorative) return this
     return with(shared) {
-        this@sharedCover.sharedBounds(
-            rememberSharedContentState("couverture-$recipeId"), screen,
+        this@shared.sharedBounds(
+            rememberSharedContentState(key), screen,
             boundsTransform = { _, _ -> tween(Motion.TRANSITION_MS, easing = Motion.Transition) },
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Crop), // carrée ou large, elle remplit son cadre : pas de jour avec l'ourlet
             clipInOverlayDuringTransition = OverlayClip(RectangleShape),
         )
     }
