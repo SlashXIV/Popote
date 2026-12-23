@@ -8,20 +8,23 @@
 sans compte · sans cloud · sans publicité</p>
 
 <p align="center">
-  <img src="design/screenshots/liste.webp" width="200" alt="Accueil : le plat prévu ce soir, puis les recettes, chacune illustrée par ses ingrédients dans leurs bols">
-  <img src="design/screenshots/detail.webp" width="200" alt="Fiche d’une recette : couverture dessinée, portions ajustables et mise en place en bols">
-  <img src="design/screenshots/cuisson.webp" width="200" alt="Cuisson : la cocotte qui se remplit, l’étape en grand, ses ingrédients et leurs quantités, un minuteur en cours">
-  <img src="design/screenshots/table.webp" width="200" alt="À table à 20 h : le déroulé de deux plats, heure par heure, et ce qui cuit tout seul">
+  <img src="design/screenshots/liste.webp" width="200" alt="Accueil : le curry prévu ce soir en affiche, posé sur ses rayures, puis les recettes dans leurs couvertures dessinées">
+  <img src="design/screenshots/detail.webp" width="200" alt="Fiche d’une recette : couverture dessinée, portions ajustables et bols posés sur le torchon du plat">
+  <img src="design/screenshots/cuisson.webp" width="200" alt="Cuisson : le numéro de l’étape lisible de loin, la cocotte qui se remplit, l’ingrédient à verser et sa quantité, un minuteur en cours">
+  <img src="design/screenshots/table.webp" width="200" alt="À table à 20 h : le déroulé de deux plats, heure par heure, chacun à ses rayures, et un ruban pour ce qui cuit tout seul">
 </p>
 
 ---
 
 Popote garde tes recettes, adapte les quantités, prépare les courses et t'accompagne aux fourneaux.
-Tout tourne autour d'une image, la **mise en place** : un bol par ingrédient, avec ce qu'il contient vraiment.
+Tout tourne autour d'une image, la **mise en place** : un bol par ingrédient, avec ce qu'il contient vraiment,
+posé sur un torchon.
 
 ## Ce qui la distingue
 
 - **Chaque recette a un visage.** Sans photo, Popote dessine une couverture à partir de ses vrais ingrédients.
+- **Et ses rayures.** Une par ingrédient, à sa couleur. On les retrouve dans la semaine, les courses et en cuisine :
+  un plat se reconnaît d'un coup d'œil, et son nom est toujours écrit à côté.
 - **L'étape sait ce qu'il faut.** En cuisine, chaque étape montre ses ingrédients et leurs quantités, trouvés
   dans ton texte. Plus besoin de revenir à la liste.
 - **À table à 20 h.** Choisis un ou plusieurs plats et une heure : Popote dit quand lancer chaque étape pour que
@@ -83,9 +86,9 @@ Kotlin et Jetpack Compose, sans Material ; Room pour les données. Les versions 
 
 ## Crédits
 
-Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et
-[Inter](https://github.com/rsms/inter), sous licence SIL Open Font License 1.1
-([textes](design/fonts/)).
+Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage),
+[Inter](https://github.com/rsms/inter) et [Sofia Sans Condensed](https://github.com/lettersoup/Sofia-Sans),
+sous licence SIL Open Font License 1.1 ([textes](design/fonts/)).
 
 ## Licence
 

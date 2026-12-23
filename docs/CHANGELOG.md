@@ -13,6 +13,7 @@ semaine, les courses et les réglages. L'ancienne base reste intacte sur le tél
 
 ### Added
 - Couverture dessinée d'après les ingrédients pour toute recette sans photo.
+- Des rayures pour chaque recette, une par ingrédient, reprises dans la semaine, les courses, la cuisson et « À table à… ».
 - Cuisson : quantités de l'étape, durées du texte à toucher, bols versés dans la cocotte ; lisible téléphone couché.
 - Plusieurs minuteurs, qui sonnent app fermée et survivent à un redémarrage.
 - « À table à… » : un ou plusieurs plats prêts à l'heure, avec un rappel à chaque étape.
@@ -23,6 +24,8 @@ semaine, les courses et les réglages. L'ancienne base reste intacte sur le tél
 - Formulaire : les ingrédients et les durées reconnus dans les étapes se colorent pendant la frappe.
 
 ### Changed
+- Nouvelle apparence : les bols posés sur un torchon, des titres en affiche, un numéro d'étape lisible de loin, en clair et en
+  sombre. Un ourlet passe d'un écran à l'autre et suit le doigt au geste de retour ; l'ambiance « Sobre » le coupe.
 - Une seule liste de courses, recalculée quand on ajoute un plat ; g et kg, ml, cl et L s'additionnent.
 - « Annuler » après une suppression, au lieu d'une question avant.
 - Android 8 au minimum. Permission Internet, pour le seul import par lien.

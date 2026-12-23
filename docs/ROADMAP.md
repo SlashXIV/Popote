@@ -22,14 +22,16 @@ J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
 faite juste avant. Mesuré dessus, version Release : démarrage à froid 0,16 s, 1 image en retard sur 1 112 au défilement,
 286 Mo après défilement, APK 2,6 Mo (1.5 : 1,75 s, 360 Mo, 71 Mo).
 
-**Rien ne sort avant la fin de la refonte visuelle** (décision du 23/12/2026) : une seule sortie, en 2.0.0. Les branches
-`correctif/1.5.1`, `refonte/compose` et `refonte/visuelle` sont sur GitHub, en simple sauvegarde ; `main` n'a pas bougé. L'APK 2.0.0 d'avant refonte et ses notes sont dans `.claude/outils/release-2.0.0/` (hors dépôt). La 1.5.1
-(branche `correctif/1.5.1`) reste prête ; la publier à part ou non se tranche en R9.
+**La refonte visuelle est finie et `main` l'a rejointe le 23/12/2026.** Reste à sortir la 2.0.0 une fois essayée sur le téléphone,
+avec l'accord de l'auteur, action par action : étiquette `v2.0.0`, release avec `Popote.apk` signé, description et sujets du dépôt
+(ils parlent encore de .NET MAUI). D'ici là, le lien d'installation du README mène à la 1.5.0. Notes de version prêtes dans `.claude/outils/release-2.0.0/` (hors dépôt),
+avec l'APK signé. La 1.5.1 n'est pas à publier à part : la 2.0.0 contient ses corrections.
 
-À vérifier sur le téléphone : versement en cuisine, sonnerie écran verrouillé, TalkBack à l'oreille.
+À vérifier sur le téléphone : fluidité des onglets, versement en cuisine, sonnerie écran verrouillé, prise de photo, TalkBack à
+l'oreille.
 
-## Chantier en cours : refonte visuelle « le torchon »
-Branche `refonte/visuelle`. Avis de l'auteur après installation (23/12/2026) : design **très simpliste comparé à Topo, Hora
+## Refonte visuelle « le torchon »
+Branche `refonte/visuelle`, finie. Avis de l'auteur après installation (23/12/2026) : design **très simpliste comparé à Topo, Hora
 et Dromos**. Constat sur captures : titres à peine plus forts que le texte, pas de police de données, neuf rayons d'arrondi,
 et la mise en place enfermée dans les images.
 
@@ -53,7 +55,7 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 | R6 | Cuisiner : un pan par étape, le numéro lisible de loin, la cocotte en grand, le minuteur sur sa zone ; À table : l’heure en affiche, un ruban par cuisson aux rayures du plat (plus de couleurs en dur) ; servi et carnet ; moments « étape suivante » et « à table » | fait le 23/12/2026 ; 200 %, téléphone couché avec deux minuteurs et étape en cours vus à l’écran |
 | R7 | Écrire : le titre en affiche, la couverture et ses rayures qui se complètent à chaque ingrédient ; imports : la recette lue déjà dessinée, l’erreur sur le champ, les recettes reconnues à cocher ; Cuisiner avec : chaque choix tisse sa rayure dans les lisières ; Réglages ; premier lancement et échec de reprise | fait le 23/12/2026 ; 200 %, téléphone couché, 320 dp, photo et vraie page Marmiton vus à l’écran |
 | R8 | passage en ourlet entre les écrans, qui suit le doigt au geste de retour ; les six moments relus au ralenti : la fiche se pose sous la couverture en vol, les bols ne se posent qu’à l’ouverture | fait le 23/12/2026 ; geste annulé, Sobre et animations coupées vus à l’écran ; aussi fluide qu’avant (émulateur) |
-| R9 | vitrine (captures et README), `main` avancé sur `refonte/visuelle`, puis sortie 2.0.0 avec l'accord de l'auteur | |
+| R9 | vitrine : quatre captures refaites, README et journal des versions ; puis sortie 2.0.0 avec l'accord de l'auteur | vitrine faite et `main` avancé le 23/12/2026 ; sortie à venir |
 
 Chaque jalon s'arrête sur des captures montrées à l'auteur.
 
