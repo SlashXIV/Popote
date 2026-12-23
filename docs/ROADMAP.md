@@ -10,9 +10,9 @@
 | J1 Planche | — | https://claude.ai/artifact/Jkm6X3xogFYznAtRTs9G2t, validée le 22/12/2026 (accueil A, bols, bouton « À table à… ») | — |
 | J2 Socle et données | 2.0.0 | Kotlin / Compose, Room, reprise de la 1.x, sauvegarde | 12 tests sur émulateur ; 1.5.1 signée → 2.0.0 signée : recettes, photo, repas prévu et thème gardés |
 | J3 Écrans | 2.0.0 | accueil, fiche, semaine, courses, Cuisiner avec, formulaire, import, réglages | clair, sombre et police 200 % vus à l'écran ; contraste et daltonisme testés |
-| J4 Cuisine | 2.0.0 | quantités dans l'étape, versement dans la cocotte, minuteurs | sonne app tuée ; réarmé après redémarrage |
+| J4 Cuisine | 2.0.0 | quantités dans l'étape, versement dans la cocotte, minuteurs | sonne app tuée ; réarmé après redémarrage et mise à jour ; saisie et photo gardées si Android arrête l'app |
 | J5 Import par lien | 2.0.0 | partage depuis le navigateur, schema.org | une page Marmiton réelle importée ; pages types en test |
-| J6 À table à… | 2.0.0 | ordonnanceur, frise, rappels | 300 menus tirés au sort en test |
+| J6 À table à… | 2.0.0 | ordonnanceur, frise, rappels | 300 menus tirés au sort en test ; rappel reçu à l'heure, app tuée |
 | J7 Carnet et vitrine | 2.0.0 | carnet ; README réécrit | captures refaites |
 
 J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
@@ -27,7 +27,7 @@ téléphone, APK 71 Mo).
 2. Sur le téléphone : installer la 1.5.1, **faire une sauvegarde**, puis installer la 2.0.0. Pas de retour en arrière ensuite.
 3. Une fois la 2.0.0 essayée : dater le CHANGELOG, fusionner `refonte/compose` dans `main`, étiquette `v2.0.0`, push, Release.
 
-À vérifier sur le téléphone : fluidité de l'accueil et du versement, sonnerie écran verrouillé, TalkBack à l'oreille,
+À vérifier sur le téléphone : fluidité de l'accueil et du versement (l'émulateur, sans carte graphique, ne permet pas d'en juger), sonnerie écran verrouillé, TalkBack à l'oreille,
 mémoire et démarrage.
 
 ## Journal des décisions
