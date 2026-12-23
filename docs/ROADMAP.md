@@ -15,17 +15,16 @@
 | J6 À table à… | 2.0.0 | ordonnanceur, frise, rappels | 300 menus tirés au sort en test ; rappel reçu à l'heure, app tuée |
 | J7 Carnet et vitrine | 2.0.0 | carnet ; README réécrit | captures refaites |
 
-J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
+J2 à J7 sont sortis ensemble en **2.0.0**, avec la refonte visuelle.
 
 ## Reprise (prochaine session)
 **2.0.0 installée sur le téléphone le 23/12/2026** par-dessus la 1.5.1 : 5 recettes, 2 photos et réglages repris, sauvegarde
-faite juste avant. Mesuré dessus, version Release : démarrage à froid 0,16 s, 1 image en retard sur 1 112 au défilement,
+faite juste avant. Mesuré dessus avant la refonte visuelle, version Release : démarrage à froid 0,16 s, 1 image en retard sur 1 112 au défilement,
 286 Mo après défilement, APK 2,6 Mo (1.5 : 1,75 s, 360 Mo, 71 Mo).
 
-**La refonte visuelle est finie et `main` l'a rejointe le 23/12/2026.** Reste à sortir la 2.0.0 une fois essayée sur le téléphone,
-avec l'accord de l'auteur, action par action : étiquette `v2.0.0`, release avec `Popote.apk` signé, description et sujets du dépôt
-(ils parlent encore de .NET MAUI). D'ici là, le lien d'installation du README mène à la 1.5.0. Notes de version prêtes dans `.claude/outils/release-2.0.0/` (hors dépôt),
-avec l'APK signé. La 1.5.1 n'est pas à publier à part : la 2.0.0 contient ses corrections.
+**2.0.0 publiée le 23/12/2026**, refonte visuelle comprise, après essai sur le téléphone de l'auteur : c'est l'APK qu'il a essayé. La
+1.5.1 n'a pas été publiée à part, la 2.0.0 contient ses corrections. Parcours « sauvegarder, supprimer, restaurer » vérifié avec la
+version de publication, sur émulateur.
 
 À vérifier sur le téléphone : fluidité des onglets, versement en cuisine, sonnerie écran verrouillé, prise de photo, TalkBack à
 l'oreille.
@@ -55,7 +54,7 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 | R6 | Cuisiner : un pan par étape, le numéro lisible de loin, la cocotte en grand, le minuteur sur sa zone ; À table : l’heure en affiche, un ruban par cuisson aux rayures du plat (plus de couleurs en dur) ; servi et carnet ; moments « étape suivante » et « à table » | fait le 23/12/2026 ; 200 %, téléphone couché avec deux minuteurs et étape en cours vus à l’écran |
 | R7 | Écrire : le titre en affiche, la couverture et ses rayures qui se complètent à chaque ingrédient ; imports : la recette lue déjà dessinée, l’erreur sur le champ, les recettes reconnues à cocher ; Cuisiner avec : chaque choix tisse sa rayure dans les lisières ; Réglages ; premier lancement et échec de reprise | fait le 23/12/2026 ; 200 %, téléphone couché, 320 dp, photo et vraie page Marmiton vus à l’écran |
 | R8 | passage en ourlet entre les écrans, qui suit le doigt au geste de retour ; les six moments relus au ralenti : la fiche se pose sous la couverture en vol, les bols ne se posent qu’à l’ouverture | fait le 23/12/2026 ; geste annulé, Sobre et animations coupées vus à l’écran ; aussi fluide qu’avant (émulateur) |
-| R9 | vitrine : quatre captures refaites, README et journal des versions ; puis sortie 2.0.0 avec l'accord de l'auteur | vitrine faite et `main` avancé le 23/12/2026 ; sortie à venir |
+| R9 | vitrine : quatre captures refaites, README et journal des versions ; sortie 2.0.0 | fait le 23/12/2026 |
 
 Chaque jalon s'arrête sur des captures montrées à l'auteur.
 

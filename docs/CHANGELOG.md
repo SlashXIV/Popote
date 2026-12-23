@@ -6,7 +6,7 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-## [2.0.0] — Popote réécrite
+## [2.0.0] — 2026-12-23 — Popote réécrite
 
 Nouvelle application en Kotlin et Compose, qui s'installe par-dessus la 1.x et reprend les recettes, les photos, la
 semaine, les courses et les réglages. L'ancienne base reste intacte sur le téléphone.
