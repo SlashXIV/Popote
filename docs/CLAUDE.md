@@ -32,4 +32,5 @@ session : regarder `dumpsys window | grep mCurrentFocus` avant d'y toucher.
 
 ## Design
 Référence : `docs/design-system.md` et la planche validée (lien dans la ROADMAP). Une seule action principale
-(safran) par écran, aucun texte en dur, six moments animés et pas un de plus.
+(safran) par écran, aucun texte en dur, six moments animés et pas un de plus. Les rayures d'une recette se
+calculent (`Stripes.kt`), elles ne se choisissent pas.

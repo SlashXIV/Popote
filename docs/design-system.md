@@ -1,36 +1,51 @@
 # Le design de Popote 2.0
 
-Planche validée le 22/12/2026 : https://claude.ai/artifact/Jkm6X3xogFYznAtRTs9G2t. Méthode : `atelier/DESIGN.md`.
+Planche validée le 23/12/2026 : https://claude.ai/artifact/6HfLKM1fcRmmF35PoeNPpi (choix préalables :
+https://claude.ai/artifact/GR5ZRnXzCzdKyF3C3veip5). Méthode : `atelier/DESIGN.md`.
 
-## La métaphore : la mise en place
-Avant de cuisiner, chaque ingrédient est pesé et rangé dans son bol. Dans Popote, le bol vu de dessus est
-l'objet de base, avec ce qu'il contient vraiment (`ui/drawing/`) :
+## La métaphore : la mise en place, sur son torchon
+Chaque ingrédient est rangé dans son bol, vu de dessus, avec ce qu'il contient vraiment (`ui/drawing/`). Les bols se posent
+sur un torchon, et **le torchon est la page**.
 
-| Où | Ce que dit le bol |
+**La signature : les rayures d'une recette** (`ui/drawing/Stripes.kt`). Une rayure par ingrédient, dans l'ordre de la recette,
+à la couleur de son aspect (`Looks`) :
+
+| Règle | Pourquoi |
 |---|---|
-| Couverture | les vrais ingrédients d'une recette sans photo ; même titre, même dessin |
-| Fiche | un bol par ingrédient, plus ou moins rempli selon les portions |
-| Cuisson | les bols de l'étape se versent dans la cocotte, qui montre où on en est |
-| Courses, Cuisiner avec | vide = à prendre, plein = pris |
-| Minuteur | le bol se vide avec le temps, puis déborde |
+| large pour ce qui se coupe ou se compte, fine pour une poudre ou un liquide | le rythme d'un vrai torchon ; la largeur ne dit **pas** la quantité |
+| une chair pâle prend la couleur de sa peau, sinon un liseré | riz, lait et farine ont la couleur du lin |
+| la suite, puis son reflet | un torchon est symétrique ; la bande garde le même dessin à toute largeur |
 
-- `Looks` relie un nom d'ingrédient à une forme et une couleur ; un inconnu prend l'aspect de son rayon.
-- Le hasard est tiré d'une graine (le nom) : un ingrédient se dessine toujours pareil.
-- Les dessins sont calculés une fois, hors du fil d'interface, puis gardés en mémoire (`Drawn.kt`).
+| Écran | Ce que font les rayures |
+|---|---|
+| Accueil, fiche | l'ourlet sous la couverture ; le torchon dessiné dans la couverture porte les mêmes |
+| Bols (fiche, cuisson, servi, Cuisiner avec) | les lisières du torchon sur lequel ils sont posés |
+| Semaine | un jour prévu est tissé, un jour libre reste nu |
+| Cuisiner, courses | un pan par étape, un fil par article : ils se tissent à mesure |
+| À table | le ruban d'une cuisson qui tourne toute seule |
+| Formulaire, imports, réglages | rien : le lin, l'ourlet neutre et les lettres suffisent |
+
+Une rayure n'est jamais la seule information : le nom est toujours écrit à côté.
 
 ## Règles
-- **Safran** : l'action principale, une seule par écran. **Aubergine** : sélection, actions secondaires.
-- Le bord du bol a la couleur du **rayon** : c'est une donnée, et le nom est toujours écrit à côté.
-- Pas de surtitre au-dessus d'un titre, pas de cartes imbriquées, pas de blanc ni de noir purs.
+- **Aubergine** en grande zone (`zone`) : titres d'écran, plat du soir, minuteur. **Safran** (`highlight`) : l'action
+  principale, une seule par écran, et l'étape en cours.
+- **Trois formes** : droit (zones, bandes, couvertures), 14 dp (boutons, champs, feuilles), rond (bols, boutons sur image).
+- **Trois polices** : Bricolage Grotesque resserrée pour ce qui se lit de loin, Inter pour ce qui se lit de près, Sofia Sans
+  Condensed pour les heures, durées et quantités. Styles nommés par usage dans `Type.kt`.
+- En pesant, on cherche le chiffre : la quantité passe avant le nom.
+- Le bord d'un bol a la couleur du **rayon** : c'est une donnée. Pas de surtitre au-dessus d'un titre, pas de cartes, pas de
+  blanc ni de noir purs, pas de fausse couture ni de tissu sous un texte.
 - Supprimer se fait tout de suite, avec « Annuler » juste après. Seule la restauration demande confirmation.
 - Palettes et seuils (7:1, 4,5:1, 3:1, daltonisme) : `Colors.kt`, vérifiés par `PaletteTest`.
-- Polices : Bricolage Grotesque (titres, actions, chiffres), Inter (texte), chiffres tabulaires.
+- Logo inchangé : la panse du P est un bol vu de dessus.
 
-## Six moments
-Ouvrir une recette (la couverture vole), changer les portions (chiffres qui roulent, bols qui se remplissent),
-étape suivante (on verse), minuteur (déborde trois fois), à table (l'assiette se pose), article pris (glisse vers
-« Pris »). Tous déclenchés par un geste, coupables d'un appui, remplacés par un fondu en Sobre, absents si Android
-supprime les animations.
+## Six moments, et un passage
+Ouvrir une recette (la couverture et son ourlet volent), changer les portions (chiffres qui roulent, bols qui se remplissent),
+étape suivante (on verse, le pan se tisse), minuteur (déborde trois fois), à table (le torchon se déplie, l'assiette se pose),
+article pris (le fil se tisse, la ligne glisse vers « Pris »). Entre deux écrans, un ourlet traverse et découvre la page.
+Tous déclenchés par un geste, coupables d'un appui, remplacés par un fondu en Sobre, absents si Android supprime les
+animations.
 
 ## Accessibilité
 - Une phrase par élément (« 200 grammes, farine »), titres de section, cibles d'au moins 48 dp.

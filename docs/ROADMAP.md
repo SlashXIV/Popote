@@ -46,12 +46,12 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 |---|---|---|
 | R0 | état des lieux, 13 écrans capturés en clair et sombre (`.claude/outils/refonte/avant/`) | fait |
 | R1 | planche des choix (https://claude.ai/artifact/GR5ZRnXzCzdKyF3C3veip5) : Bricolage resserrée, aubergine en grandes zones, rayures en travers, torchon des couvertures aux rayures du plat | choisi par l'auteur le 23/12/2026 |
-| R2 | planche complète, 15 écrans, états, logo, moments : https://claude.ai/artifact/6HfLKM1fcRmmF35PoeNPpi (source `.claude/outils/refonte/complete/`) ; **aucun code d'interface avant sa validation** | à valider par l'auteur |
-| R3 | fondations : thème, polices, formes, rayures, composants | |
+| R2 | planche complète : https://claude.ai/artifact/6HfLKM1fcRmmF35PoeNPpi (source `.claude/outils/refonte/complete/`) | validée le 23/12/2026 : logo inchangé, passage en ourlet entre les écrans |
+| R3 | fondations : thème, polices, formes, rayures, composants | en cours |
 | R4 | Accueil et fiche (les boutons flottants recouvrent les portions au défilement : à corriger) | |
 | R5 | Semaine et courses | |
 | R6 | Cuisiner, À table, servi et carnet | |
-| R7 | Écrire, imports, Cuisiner avec, Réglages, premier lancement ; logo et démarrage | |
+| R7 | Écrire, imports, Cuisiner avec, Réglages, premier lancement | |
 | R8 | six moments, transition entre écrans | |
 | R9 | vitrine, puis sortie 2.0.0 avec l'accord de l'auteur | |
 
