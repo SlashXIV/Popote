@@ -66,6 +66,7 @@ class MigrationAndBackupTest {
         sqlite.put("Ingredients", "Id" to 1, "Name" to "Farine", "Aisle" to "Épicerie")
         sqlite.put("Ingredients", "Id" to 2, "Name" to "Œufs", "Aisle" to "Crèmerie")
         sqlite.put("Ingredients", "Id" to 3, "Name" to "Safran", "Aisle" to null) // plus utilisé par aucune recette
+        sqlite.put("Ingredients", "Id" to 4, "Name" to "Oeufs", "Aisle" to "Divers") // le même, tapé sans la ligature
         sqlite.put("Tags", "Id" to 1, "Name" to "Été")
         sqlite.put("Tags", "Id" to 2, "Name" to "Rapide")
         sqlite.put(
@@ -75,7 +76,7 @@ class MigrationAndBackupTest {
         sqlite.put("Recipes", "Id" to 9, "Title" to "Omelette", "Instructions" to null, "Servings" to 2, "PhotoPath" to "/data/x/recipe_disparue.jpg", "CreatedAt" to "2026-07-04 08:00:00")
         sqlite.put("RecipeIngredients", "RecipeId" to 7, "IngredientId" to 2, "Quantity" to 3.0, "Unit" to null)
         sqlite.put("RecipeIngredients", "RecipeId" to 7, "IngredientId" to 1, "Quantity" to 0.25, "Unit" to "kg")
-        sqlite.put("RecipeIngredients", "RecipeId" to 9, "IngredientId" to 2, "Quantity" to 4.0, "Unit" to "pièce")
+        sqlite.put("RecipeIngredients", "RecipeId" to 9, "IngredientId" to 4, "Quantity" to 4.0, "Unit" to "pièce")
         sqlite.put("RecipeTags", "RecipeId" to 7, "TagId" to 2)
         sqlite.put("RecipeTags", "RecipeId" to 7, "TagId" to 1)
         for (day in listOf("2026-12-22", "2026-12-24")) sqlite.put("PlannedMeals", "Date" to "$day 00:00:00", "RecipeId" to 7)

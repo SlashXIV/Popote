@@ -8,6 +8,7 @@ import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.RecipeVocabulary
 import com.gabrielifrim.popote.domain.StepParser
+import com.gabrielifrim.popote.domain.fold
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -45,9 +46,12 @@ class Popote1Import(private val context: Context, private val db: PopoteDatabase
     private suspend fun copy(old: SQLiteDatabase) {
         val repository = RecipeRepository(db, photosDir)
         // Catalogue d'abord, y compris les ingrédients et les tags qu'aucune recette n'utilise plus.
-        val ingredients = old.rows("Ingredients") { row ->
+        val catalog = old.rows("Ingredients") { row ->
             row.long("Id") to (row.text("Name").orEmpty() to (row.text("Aisle") ?: RecipeVocabulary.DEFAULT_AISLE))
         }.toMap()
+        // « Oeuf » et « Œuf » ne font plus qu'un : le rayon choisi l'emporte sur « Divers ».
+        val aisles = catalog.values.filter { it.second != RecipeVocabulary.DEFAULT_AISLE }.associate { (name, aisle) -> fold(name) to aisle }
+        val ingredients = catalog.mapValues { (_, item) -> item.first to (aisles[fold(item.first)] ?: item.second) }
         for ((name, aisle) in ingredients.values) if (name.isNotBlank()) repository.ingredientId(name, aisle)
         val tags = old.rows("Tags") { it.long("Id") to it.text("Name").orEmpty() }.toMap()
         for (name in tags.values) if (name.isNotBlank()) repository.tagId(name)
