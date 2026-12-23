@@ -46,6 +46,9 @@ private object DrawingCache : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
 }
 
+/** Sous quelle taille un dessin a été fait en dernier : il peut tenir la place du même, en cours à une autre taille. */
+private val lastDrawn = LruCache<String, String>(64)
+
 /** Deux dessins à la fois au plus : au défilement, l'interface garde ses cœurs. */
 private val painter = Dispatchers.Default.limitedParallelism(2)
 
@@ -62,7 +65,7 @@ private fun rememberDrawing(key: String, width: Int, height: Int, draw: DrawScop
     val full = "$key|$width|$height"
     var image by remember(full) { mutableStateOf(DrawingCache[full]) }
     LaunchedEffect(full) {
-        if (image == null) image = withContext(painter) { render(width, height, density, draw).also { DrawingCache.put(full, it) } }
+        if (image == null) image = withContext(painter) { render(width, height, density, draw).also { DrawingCache.put(full, it); lastDrawn.put(key, full) } }
     }
     return image
 }
@@ -110,7 +113,11 @@ fun Cover(title: String, ingredients: List<IngredientLine>, modifier: Modifier =
         val height = constraints.maxHeight
         if (width == 0 || height == 0) return@BoxWithConstraints
         val key = "couverture|$title|${ingredients.joinToString { it.name + it.aisle }}|${colors.night}"
-        rememberDrawing(key, width, height) { cover(title, served, stripes, colors.night) }?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+        // De la liste à la fiche, elle change de taille : celle qu'on vient de voir reste le temps de redessiner, sans page vide.
+        // Entière et centrée : les bols se règlent sur le petit côté, elle est donc déjà à l'échelle de la suivante.
+        val seen = remember(key) { lastDrawn[key]?.let { DrawingCache[it] } }
+        val drawn = rememberDrawing(key, width, height) { cover(title, served, stripes, colors.night) }
+        (drawn ?: seen)?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = if (drawn != null) ContentScale.FillBounds else ContentScale.Fit) }
     }
 }
 

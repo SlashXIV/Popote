@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -18,6 +19,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.domain.QuantityFormat
 import com.gabrielifrim.popote.domain.Recipe
@@ -51,11 +53,12 @@ fun IngredientRow(line: IngredientLine, onClick: (() -> Unit)? = null) {
     }
 }
 
-/** Une photo du dossier de l'app, chargée à la taille affichée (Coil) et orientée selon son EXIF. */
+/** Une photo du dossier de l'app, chargée à la taille affichée (Coil) et orientée selon son EXIF. Déjà vue plus petite, elle tient la place. */
 @Composable
 fun Photo(name: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    AsyncImage(File(context.filesDir, name), contentDescription = null, modifier, contentScale = ContentScale.Crop)
+    val request = remember(name) { ImageRequest.Builder(context).data(File(context.filesDir, name)).memoryCacheKey(name).placeholderMemoryCacheKey(name).build() }
+    AsyncImage(request, contentDescription = null, modifier, contentScale = ContentScale.Crop)
 }
 
 /** « 200 grammes, farine » : une phrase par ingrédient. */
