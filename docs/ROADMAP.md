@@ -22,24 +22,40 @@ J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
 faite juste avant. Mesuré dessus, version Release : démarrage à froid 0,16 s, 1 image en retard sur 1 112 au défilement,
 286 Mo après défilement, APK 2,6 Mo (1.5 : 1,75 s, 360 Mo, 71 Mo).
 
-**Rien n'est poussé ni publié.** Les deux APK signés et leurs notes sont dans `.claude/outils/release-1.5.1/` et
-`.claude/outils/release-2.0.0/` (hors dépôt). Dans l'ordre, avec l'accord de l'auteur :
-1. `main` avance jusqu'à `correctif/1.5.1`, étiquette `v1.5.1`, push, Release.
-2. Une fois la 2.0.0 essayée en cuisine : dater le CHANGELOG, fusionner `refonte/compose` dans `main`, étiquette `v2.0.0`, push, Release.
+**Rien n'est poussé ni publié, et rien ne sort avant la fin de la refonte visuelle** (décision du 23/12/2026) : une seule
+sortie, en 2.0.0. L'APK 2.0.0 d'avant refonte et ses notes sont dans `.claude/outils/release-2.0.0/` (hors dépôt). La 1.5.1
+(branche `correctif/1.5.1`) reste prête ; la publier à part ou non se tranche en R9.
 
 À vérifier sur le téléphone : versement en cuisine, sonnerie écran verrouillé, TalkBack à l'oreille.
 
-## Prochain chantier : refonte visuelle
-Avis de l'auteur après installation (23/12/2026) : le changement de stack est le bon choix, mais le design reste **très
-simpliste comparé à Topo, Hora et Dromos**. À mener dans une session dédiée, en plusieurs jalons.
+## Chantier en cours : refonte visuelle « le torchon »
+Branche `refonte/visuelle`. Avis de l'auteur après installation (23/12/2026) : design **très simpliste comparé à Topo, Hora
+et Dromos**. Constat sur captures : titres à peine plus forts que le texte, pas de police de données, neuf rayons d'arrondi,
+et la mise en place enfermée dans les images.
 
-Piste de départ, à confirmer sur captures côte à côte : la mise en place ne vit que dans les dessins (couvertures, bols,
-cocotte). Autour, l'habillage est neutre : cartes arrondies, listes et boutons qui iraient à n'importe quelle app. Semaine,
-Courses, Réglages et le formulaire n'ont presque rien de Popote.
+**Direction** : les bols restent, et se posent sur un torchon qui devient la page. **Chaque recette a ses rayures**, une par
+ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 
-1. Comparer écran par écran avec Topo, Hora et Dromos : matière, typographie, densité, mouvement.
-2. Planche HTML avec plusieurs directions franches, **validée avant tout code**.
-3. Un jalon par groupe d'écrans, jugé sur captures.
+| Décidé le 23/12/2026 | |
+|---|---|
+| Intouchable | bols et couvertures dessinés ; palette, logo et polices sont ouverts |
+| Ampleur | habillage et composition de chaque écran ; onglets, fonctions et logique inchangés |
+| Sortie | une seule, en 2.0.0 ; schéma Room figé, la 2.0.0 tourne déjà avec les vraies recettes |
+
+| Jalon | Contenu | État |
+|---|---|---|
+| R0 | état des lieux, 13 écrans capturés en clair et sombre (`.claude/outils/refonte/avant/`) | fait |
+| R1 | planche des choix : typographie, palette, dessin des rayures | en cours |
+| R2 | planche complète, 13 écrans, logo, moments ; **aucun code d'interface avant sa validation** | |
+| R3 | fondations : thème, polices, formes, rayures, composants | |
+| R4 | Accueil et fiche (les boutons flottants recouvrent les portions au défilement : à corriger) | |
+| R5 | Semaine et courses | |
+| R6 | Cuisiner, À table, servi et carnet | |
+| R7 | Écrire, imports, Cuisiner avec, Réglages, premier lancement ; logo et démarrage | |
+| R8 | six moments, transition entre écrans | |
+| R9 | vitrine, puis sortie 2.0.0 avec l'accord de l'auteur | |
+
+Chaque jalon s'arrête sur des captures montrées à l'auteur.
 
 ## Journal des décisions
 | Décision | Raison |
