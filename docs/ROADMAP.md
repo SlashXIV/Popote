@@ -45,7 +45,7 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 | Jalon | Contenu | État |
 |---|---|---|
 | R0 | état des lieux, 13 écrans capturés en clair et sombre (`.claude/outils/refonte/avant/`) | fait |
-| R1 | planche des choix : typographie, palette, dessin des rayures | en cours |
+| R1 | planche des choix : typographie, palette, dessin des rayures ; https://claude.ai/artifact/GR5ZRnXzCzdKyF3C3veip5 (source `.claude/outils/refonte/planche/`) | à trancher par l'auteur |
 | R2 | planche complète, 13 écrans, logo, moments ; **aucun code d'interface avant sa validation** | |
 | R3 | fondations : thème, polices, formes, rayures, composants | |
 | R4 | Accueil et fiche (les boutons flottants recouvrent les portions au défilement : à corriger) | |
