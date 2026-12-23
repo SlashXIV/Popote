@@ -153,7 +153,7 @@ fun CookScreen(app: PopoteApp, id: Long, servings: Int, startStep: Int, onExit: 
         model.start(state.title, seconds, step)
     }
     val next: () -> Unit = {
-        val finish = { bowls.clear(); step++ }
+        val finish = { bowls.clear(); step = (step + 1).coerceAtMost(state.steps.lastIndex) }
         if (pouring?.isActive == true) { // un second appui coupe l'animation
             pouring?.cancel()
             scope.launch { pour.snapTo(0f); finish() }

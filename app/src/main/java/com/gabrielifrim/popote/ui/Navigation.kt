@@ -59,6 +59,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 private val LocalShared = compositionLocalOf<SharedTransitionScope?> { null }
 private val LocalScreen = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
+private const val COOK = "cook/{id}/{servings}/{step}"
+
 /** La couverture d'une recette, la même de la liste à la fiche : elle vole de l'une à l'autre. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -112,7 +114,7 @@ fun PopoteNavigation(app: PopoteApp, opened: MutableStateFlow<OpenCooking?>, sha
                     AtTableScreen(app, entry.arguments!!.getLong("id"), entry.arguments!!.getInt("servings"), back, cook = { id, servings, step -> nav.navigate("cook/$id/$servings/$step") })
                 }
                 composable("edit/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> EditScreen(app, entry.arguments!!.getLong("id"), back) }
-                composable("cook/{id}/{servings}/{step}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType }, navArgument("step") { type = NavType.IntType })) { entry ->
+                composable(COOK, listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType }, navArgument("step") { type = NavType.IntType })) { entry ->
                     val args = entry.arguments!!
                     CookScreen(app, args.getLong("id"), args.getInt("servings"), args.getInt("step"), onExit = back, onServed = { nav.navigate("served/${args.getLong("id")}/${args.getInt("servings")}") { popUpTo(entry.destination.id) { inclusive = true } } })
                 }
@@ -123,7 +125,15 @@ fun PopoteNavigation(app: PopoteApp, opened: MutableStateFlow<OpenCooking?>, sha
                 }
             }
             // Le graphe existe à partir d'ici : une notification de minuteur peut ouvrir son étape.
-            LaunchedEffect(open) { open?.let { nav.navigate("cook/${it.recipeId}/${it.servings}/${it.step}") { launchSingleTop = true }; opened.value = null } }
+            // Un autre plat s'ouvre par-dessus : retour ramène au premier, à son étape. Le même plat change d'étape.
+            LaunchedEffect(open) {
+                open?.let {
+                    val top = nav.currentBackStackEntry
+                    val same = top?.destination?.route == COOK && top.arguments?.getLong("id") == it.recipeId
+                    nav.navigate("cook/${it.recipeId}/${it.servings}/${it.step}") { if (same) popUpTo(COOK) { inclusive = true } }
+                    opened.value = null
+                }
+            }
             LaunchedEffect(received) {
                 received?.let { text ->
                     // Un lien se lit sur sa page ; un texte au format de Popote va droit à l'import.
