@@ -29,6 +29,18 @@ faite juste avant. Mesuré dessus, version Release : démarrage à froid 0,16 s,
 
 À vérifier sur le téléphone : versement en cuisine, sonnerie écran verrouillé, TalkBack à l'oreille.
 
+## Prochain chantier : refonte visuelle
+Avis de l'auteur après installation (23/12/2026) : le changement de stack est le bon choix, mais le design reste **très
+simpliste comparé à Topo, Hora et Dromos**. À mener dans une session dédiée, en plusieurs jalons.
+
+Piste de départ, à confirmer sur captures côte à côte : la mise en place ne vit que dans les dessins (couvertures, bols,
+cocotte). Autour, l'habillage est neutre : cartes arrondies, listes et boutons qui iraient à n'importe quelle app. Semaine,
+Courses, Réglages et le formulaire n'ont presque rien de Popote.
+
+1. Comparer écran par écran avec Topo, Hora et Dromos : matière, typographie, densité, mouvement.
+2. Planche HTML avec plusieurs directions franches, **validée avant tout code**.
+3. Un jalon par groupe d'écrans, jugé sur captures.
+
 ## Journal des décisions
 | Décision | Raison |
 |---|---|
