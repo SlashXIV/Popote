@@ -22,8 +22,8 @@ J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
 faite juste avant. Mesuré dessus, version Release : démarrage à froid 0,16 s, 1 image en retard sur 1 112 au défilement,
 286 Mo après défilement, APK 2,6 Mo (1.5 : 1,75 s, 360 Mo, 71 Mo).
 
-**Rien n'est poussé ni publié, et rien ne sort avant la fin de la refonte visuelle** (décision du 23/12/2026) : une seule
-sortie, en 2.0.0. L'APK 2.0.0 d'avant refonte et ses notes sont dans `.claude/outils/release-2.0.0/` (hors dépôt). La 1.5.1
+**Rien ne sort avant la fin de la refonte visuelle** (décision du 23/12/2026) : une seule sortie, en 2.0.0. Les branches
+`correctif/1.5.1`, `refonte/compose` et `refonte/visuelle` sont sur GitHub, en simple sauvegarde ; `main` n'a pas bougé. L'APK 2.0.0 d'avant refonte et ses notes sont dans `.claude/outils/release-2.0.0/` (hors dépôt). La 1.5.1
 (branche `correctif/1.5.1`) reste prête ; la publier à part ou non se tranche en R9.
 
 À vérifier sur le téléphone : versement en cuisine, sonnerie écran verrouillé, TalkBack à l'oreille.
@@ -38,15 +38,15 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 
 | Décidé le 23/12/2026 | |
 |---|---|
-| Intouchable | bols et couvertures dessinés ; palette, logo et polices sont ouverts |
+| Intouchable | bols et couvertures dessinés, sauf les rayures de leur torchon (accord du 23/12/2026) |
 | Ampleur | habillage et composition de chaque écran ; onglets, fonctions et logique inchangés |
 | Sortie | une seule, en 2.0.0 ; schéma Room figé, la 2.0.0 tourne déjà avec les vraies recettes |
 
 | Jalon | Contenu | État |
 |---|---|---|
 | R0 | état des lieux, 13 écrans capturés en clair et sombre (`.claude/outils/refonte/avant/`) | fait |
-| R1 | planche des choix : typographie, palette, dessin des rayures ; https://claude.ai/artifact/GR5ZRnXzCzdKyF3C3veip5 (source `.claude/outils/refonte/planche/`) | à trancher par l'auteur |
-| R2 | planche complète, 13 écrans, logo, moments ; **aucun code d'interface avant sa validation** | |
+| R1 | planche des choix (https://claude.ai/artifact/GR5ZRnXzCzdKyF3C3veip5) : Bricolage resserrée, aubergine en grandes zones, rayures en travers, torchon des couvertures aux rayures du plat | choisi par l'auteur le 23/12/2026 |
+| R2 | planche complète, 15 écrans, états, logo, moments : https://claude.ai/artifact/6HfLKM1fcRmmF35PoeNPpi (source `.claude/outils/refonte/complete/`) ; **aucun code d'interface avant sa validation** | à valider par l'auteur |
 | R3 | fondations : thème, polices, formes, rayures, composants | |
 | R4 | Accueil et fiche (les boutons flottants recouvrent les portions au défilement : à corriger) | |
 | R5 | Semaine et courses | |
