@@ -1,13 +1,9 @@
 package com.gabrielifrim.popote.ui.web
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -38,18 +33,18 @@ import com.gabrielifrim.popote.PopoteApp
 import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.WebImporter
 import com.gabrielifrim.popote.WebResult
-import com.gabrielifrim.popote.domain.QuantityFormat
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.fold
 import com.gabrielifrim.popote.ui.component.ButtonKind
 import com.gabrielifrim.popote.ui.component.EmptyBowl
 import com.gabrielifrim.popote.ui.component.Field
+import com.gabrielifrim.popote.ui.component.IngredientRow
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.SwitchRow
-import com.gabrielifrim.popote.ui.drawing.Bowl
+import com.gabrielifrim.popote.ui.component.coverHeight
 import com.gabrielifrim.popote.ui.drawing.Hem
 import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
@@ -75,6 +70,9 @@ class WebImportViewModel(private val app: PopoteApp) : ViewModel() {
         }
     }
 
+    /** L'adresse change : l'erreur ne parle plus d'elle. */
+    fun forget() { result = null }
+
     /** Un ingrédient déjà connu garde le rayon que tu lui as donné. */
     private suspend fun shelve(recipe: Recipe): Recipe {
         val known = app.recipes.ingredients.first().associateBy { fold(it.name) }
@@ -95,6 +93,12 @@ fun WebImportScreen(app: PopoteApp, shared: String, onBack: () -> Unit, onReview
     PushedScreen(
         stringResource(R.string.web_title), onBack,
         bottom = if (found == null) null else { { PopoteButton(stringResource(R.string.web_review), { onReview(found.recipe) }, Modifier.fillMaxWidth()) } },
+        cover = {
+            if (found != null) {
+                RecipePicture(found.recipe, Modifier.fillMaxWidth().height(coverHeight(190.dp)))
+                Hem(rememberStripes(found.recipe.ingredients), 20.dp)
+            }
+        },
     ) {
         if (!settings.web) {
             PopoteText(stringResource(R.string.web_off), color = PopoteTheme.colors.mute)
@@ -106,19 +110,18 @@ fun WebImportScreen(app: PopoteApp, shared: String, onBack: () -> Unit, onReview
         if (model.loading) {
             Column(Modifier.fillMaxWidth().padding(vertical = 40.dp).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 EmptyBowl()
-                PopoteText(stringResource(R.string.web_loading), style = PopoteTheme.type.title, align = TextAlign.Center)
+                PopoteText(stringResource(R.string.web_loading), style = PopoteTheme.type.page, align = TextAlign.Center)
             }
             return@PushedScreen
         }
         PopoteText(stringResource(R.string.web_help), color = PopoteTheme.colors.mute)
         val go = { link?.let(model::read) }
-        Field(text, { text = it }, stringResource(R.string.web_link), Modifier.fillMaxWidth(), stringResource(R.string.web_link_hint), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), keyboardActions = KeyboardActions { go() })
         val problem = when (val r = model.result) {
             is WebResult.NoRecipe -> stringResource(R.string.web_no_recipe, r.host)
             WebResult.Unreachable -> stringResource(R.string.web_unreachable)
             else -> null
         }
-        if (problem != null) PopoteText(problem, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = PopoteTheme.colors.danger)
+        Field(text, { text = it; model.forget() }, stringResource(R.string.web_link), Modifier.fillMaxWidth(), stringResource(R.string.web_link_hint), problem, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), keyboardActions = KeyboardActions { go() })
         PopoteButton(stringResource(if (problem == null) R.string.web_read else R.string.action_retry), { go() }, Modifier.fillMaxWidth(), if (link == null) ButtonKind.SOFT else ButtonKind.MAIN)
         if (problem != null) PopoteButton(stringResource(R.string.add_paste), onPaste, Modifier.fillMaxWidth(), ButtonKind.SOFT)
     }
@@ -127,19 +130,13 @@ fun WebImportScreen(app: PopoteApp, shared: String, onBack: () -> Unit, onReview
 @Composable
 private fun Preview(found: WebResult.Found) {
     val recipe = found.recipe
-    RecipePicture(recipe, Modifier.fillMaxWidth().height(180.dp).clipToBounds())
-    Hem(rememberStripes(recipe.ingredients), 20.dp)
-    PopoteText(recipe.title, Modifier.semantics { heading() }, PopoteTheme.type.title)
-    PopoteText(stringResource(R.string.web_from, found.host), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
-    Column {
-        for (line in recipe.ingredients) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Bowl(line.name, line.aisle, size = 48.dp)
-                PopoteText(line.name, Modifier.weight(1f), PopoteTheme.type.strong)
-                PopoteText(QuantityFormat.label(line.quantity, line.unit), style = PopoteTheme.type.figure)
-            }
-            Spacer(Modifier.fillMaxWidth().height(1.dp).background(PopoteTheme.colors.line))
-        }
+    val muted = PopoteTheme.colors.mute
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PopoteText(recipe.title, Modifier.semantics { heading() }, PopoteTheme.type.page)
+        PopoteText(stringResource(R.string.web_from, found.host), style = PopoteTheme.type.data, color = muted)
     }
-    PopoteText(if (recipe.steps.isEmpty()) stringResource(R.string.warn_no_steps) else pluralStringResource(R.plurals.web_steps, recipe.steps.size, recipe.steps.size), color = if (recipe.steps.isEmpty()) PopoteTheme.colors.danger else PopoteTheme.colors.mute)
+    if (recipe.ingredients.isEmpty()) PopoteText(stringResource(R.string.warn_no_ingredients), style = PopoteTheme.type.strong, color = PopoteTheme.colors.danger)
+    else Column { for (line in recipe.ingredients) IngredientRow(line) }
+    if (recipe.steps.isEmpty()) PopoteText(stringResource(R.string.warn_no_steps), style = PopoteTheme.type.strong, color = PopoteTheme.colors.danger)
+    else PopoteText(pluralStringResource(R.plurals.web_steps, recipe.steps.size, recipe.steps.size), color = muted)
 }

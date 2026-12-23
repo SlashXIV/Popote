@@ -7,8 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +41,7 @@ import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.Segmented
 import com.gabrielifrim.popote.ui.component.Sheet
 import com.gabrielifrim.popote.ui.component.SwitchRow
+import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -89,14 +92,16 @@ fun SettingsScreen(app: PopoteApp, onBack: () -> Unit, openImport: () -> Unit) {
             Segmented(listOf(R.string.ambiance_expressive, R.string.ambiance_calm).map { stringResource(it) }, if (settings.calm) 1 else 0, { i -> app.settings.update { copy(calm = i == 1) } })
             PopoteText(stringResource(R.string.ambiance_help), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
         }
-        SwitchRow(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_help), settings.haptics, { app.settings.update { copy(haptics = it) } })
-        SwitchRow(stringResource(R.string.settings_web), stringResource(R.string.settings_web_help), settings.web, { app.settings.update { copy(web = it) } })
-        Group(stringResource(R.string.settings_data)) {
+        Column {
+            SwitchRow(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_help), settings.haptics, { app.settings.update { copy(haptics = it) } })
+            SwitchRow(stringResource(R.string.settings_web), stringResource(R.string.settings_web_help), settings.web, { app.settings.update { copy(web = it) } })
+        }
+        Group(stringResource(R.string.settings_data)) { Column {
             ActionRow(stringResource(if (busy) R.string.backup_running else R.string.backup_save), { if (!busy) save.launch("popote-${LocalDate.now()}.zip") }, help = stringResource(R.string.backup_save_help))
             ActionRow(stringResource(R.string.backup_restore), { if (!busy) open.launch(arrayOf("*/*")) }, help = stringResource(R.string.backup_restore_help))
             ActionRow(stringResource(R.string.settings_import), openImport, help = stringResource(R.string.settings_import_help))
             ActionRow(stringResource(R.string.settings_aisles), { ordering = true }, help = stringResource(R.string.settings_aisles_help))
-        }
+        } }
         val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
         PopoteText(stringResource(R.string.settings_version, version), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
     }
@@ -126,8 +131,8 @@ private fun restart(app: PopoteApp) {
 }
 
 @Composable
-private fun Group(title: String, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    PopoteText(title, Modifier.padding(top = 4.dp).semantics { heading() }, PopoteTheme.type.title)
+private fun Group(title: String, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    PopoteText(title, Modifier.padding(top = 8.dp).semantics { heading() }, PopoteTheme.type.title)
     content()
 }
 
@@ -136,10 +141,11 @@ private fun Group(title: String, content: @Composable () -> Unit) = Column(verti
 private fun AisleOrder(aisles: List<String>, onChange: (List<String>) -> Unit, onDismiss: () -> Unit) = Sheet(stringResource(R.string.settings_aisles), onDismiss) {
     fun swap(i: Int, j: Int) = onChange(aisles.toMutableList().apply { add(j, removeAt(i)) })
     aisles.forEachIndexed { i, aisle ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+            Bowl("", aisle, Modifier.padding(end = 8.dp), 48.dp) { 0f } // le bord a la couleur du rayon, comme dans les courses
             PopoteText(aisle, Modifier.weight(1f), PopoteTheme.type.strong)
             if (i > 0) IconAction(Glyph.UP, stringResource(R.string.aisle_up, aisle), { swap(i, i - 1) })
-            if (i < aisles.lastIndex) IconAction(Glyph.DOWN, stringResource(R.string.aisle_down, aisle), { swap(i, i + 1) })
+            if (i < aisles.lastIndex) IconAction(Glyph.DOWN, stringResource(R.string.aisle_down, aisle), { swap(i, i + 1) }) else Spacer(Modifier.size(48.dp)) // « monter » garde sa colonne
         }
     }
 }

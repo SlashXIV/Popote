@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,8 +39,12 @@ import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.RecipeRow
 import com.gabrielifrim.popote.ui.component.SearchField
+import com.gabrielifrim.popote.ui.component.bleed
 import com.gabrielifrim.popote.ui.drawing.Bowl
+import com.gabrielifrim.popote.ui.drawing.Looks
+import com.gabrielifrim.popote.ui.drawing.SELVEDGE
 import com.gabrielifrim.popote.ui.drawing.cloth
+import com.gabrielifrim.popote.ui.drawing.stripeOf
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
@@ -60,7 +65,7 @@ class CookWithViewModel(app: PopoteApp) : ViewModel() {
         val uses = recipes.flatMap { r -> r.ingredients.map { fold(it.name) } }.groupingBy { it }.eachCount()
         // Choisis d'abord, puis les plus utilisés : les basiques sont là sans chercher.
         val shown = catalog.filter { uses.containsKey(fold(it.name)) && (matches(it.name, search) || it.name in chosen) }
-            .sortedWith(compareByDescending<IngredientEntity> { it.name in chosen }.thenByDescending { uses[fold(it.name)] }).take(if (search.isBlank()) SHOWN + chosen.size else 60)
+            .sortedWith(compareByDescending<IngredientEntity> { it.name in chosen }.thenByDescending { uses[fold(it.name)] }).take(if (search.isBlank()) maxOf(SHOWN, (chosen.size + 7) / 4 * 4) else 60) // par rangs de quatre : choisir ne repousse pas les recettes
         CookWithState(search, chosen, shown, cookWith(recipes, chosen))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -79,10 +84,13 @@ fun CookWithScreen(app: PopoteApp, onBack: () -> Unit, openRecipe: (Long) -> Uni
     PushedScreen(stringResource(R.string.cookwith_title), onBack) {
         SearchField(state.search, { model.search.value = it }, stringResource(R.string.cookwith_hint))
         if (state.ingredients.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().cloth(emptyList()).padding(vertical = 16.dp, horizontal = 8.dp), Arrangement.spacedBy(14.dp)) {
-                for (row in state.ingredients.chunked(4)) Row(Modifier.fillMaxWidth()) {
+            // Chaque ingrédient choisi tisse sa rayure dans les lisières du torchon, dans l'ordre où on l'a pris.
+            val stripes = remember(state.chosen, state.ingredients) { state.chosen.mapNotNull { name -> state.ingredients.find { it.name == name } }.map { stripeOf(Looks.of(it.name, it.aisle)) } }
+            val columns = if (LocalDensity.current.fontScale > 1.4f) 2 else 4
+            Column(Modifier.bleed().cloth(stripes).padding(vertical = 16.dp, horizontal = SELVEDGE), Arrangement.spacedBy(14.dp)) {
+                for (row in state.ingredients.chunked(columns)) Row(Modifier.fillMaxWidth()) {
                     for (item in row) IngredientBowl(item, item.name in state.chosen, Modifier.weight(1f)) { haptics.tick(); model.toggle(item.name) }
-                    repeat(4 - row.size) { Box(Modifier.weight(1f)) }
+                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
         } else PopoteText(stringResource(R.string.cookwith_unknown), color = PopoteTheme.colors.mute)

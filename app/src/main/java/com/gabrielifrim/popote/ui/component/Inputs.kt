@@ -29,11 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -42,7 +46,10 @@ import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 
-/** Champ de saisie : le libellé est dans son nœud d'accessibilité, l'erreur dit quoi corriger. */
+/**
+ * Champ de saisie : le libellé est dans son nœud d'accessibilité, l'erreur dit quoi corriger. [underlined] : une ligne au lieu du
+ * cadre, pour ce qui s'écrit directement en affiche.
+ */
 @Composable
 fun Field(
     value: String,
@@ -59,31 +66,34 @@ fun Field(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     look: VisualTransformation = VisualTransformation.None,
+    style: TextStyle = PopoteTheme.type.body,
+    underlined: Boolean = false,
 ) {
     val colors = PopoteTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = PopoteShapes.Soft
-    BasicTextField(
-        value, onValueChange, modifier.then(if (error != null) Modifier.semantics { error(error) } else Modifier),
-        textStyle = PopoteTheme.type.body.copy(color = colors.ink, textAlign = align), singleLine = singleLine, minLines = minLines, maxLines = if (singleLine) 1 else maxLines,
-        keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, interactionSource = interaction, cursorBrush = SolidColor(colors.accent), visualTransformation = look,
-        decorationBox = { inner ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (label != null) PopoteText(label, style = PopoteTheme.type.small, color = if (error != null) colors.danger else colors.mute)
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp).background(colors.surface, shape)
-                        .border(if (focused || error != null) 2.5.dp else 1.5.dp, if (error != null) colors.danger else if (focused) colors.accent else colors.edge, shape)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    Arrangement.spacedBy(8.dp), if (singleLine) Alignment.CenterVertically else Alignment.Top,
-                ) {
-                    Box(Modifier.weight(1f)) { if (value.isEmpty() && hint.isNotEmpty()) PopoteText(hint, Modifier.fillMaxWidth(), color = colors.mute, align = align); inner() }
-                    if (suffix != null) PopoteText(suffix, color = colors.mute)
+    val edge = if (error != null) colors.danger else if (focused) colors.accent else colors.edge
+    val stroke = if (focused || error != null) 2.5.dp else 1.5.dp
+    val frame = if (underlined) Modifier.drawBehind { drawRect(edge, Offset(0f, size.height - stroke.toPx()), size.copy(height = stroke.toPx())) }.padding(bottom = 10.dp)
+    else Modifier.heightIn(min = 52.dp).background(colors.surface, PopoteShapes.Soft).border(stroke, edge, PopoteShapes.Soft).padding(horizontal = 14.dp, vertical = 12.dp)
+    Column(modifier, Arrangement.spacedBy(6.dp)) {
+        BasicTextField(
+            value, onValueChange, if (error != null) Modifier.semantics { error(error) } else Modifier,
+            textStyle = style.copy(color = colors.ink, textAlign = align), singleLine = singleLine, minLines = minLines, maxLines = if (singleLine) 1 else maxLines,
+            keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, interactionSource = interaction, cursorBrush = SolidColor(colors.accent), visualTransformation = look,
+            decorationBox = { inner ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (label != null) PopoteText(label, style = PopoteTheme.type.small, color = if (error != null) colors.danger else colors.mute)
+                    Row(Modifier.fillMaxWidth().then(frame), Arrangement.spacedBy(8.dp), if (singleLine) Alignment.CenterVertically else Alignment.Top) {
+                        Box(Modifier.weight(1f)) { if (value.isEmpty() && hint.isNotEmpty()) PopoteText(hint, Modifier.fillMaxWidth(), style, if (underlined) colors.edge else colors.mute, align); inner() }
+                        if (suffix != null) PopoteText(suffix, color = colors.mute)
+                    }
                 }
-                if (error != null) PopoteText(error, style = PopoteTheme.type.small, color = colors.danger)
-            }
-        },
-    )
+            },
+        )
+        // Hors du champ : TalkBack la dit une fois, pas à chaque lettre.
+        if (error != null) PopoteText(error, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, PopoteTheme.type.strong, colors.danger)
+    }
 }
 
 /** Choix unique entre quelques options : côte à côte, ou l'une sous l'autre en grande police. */

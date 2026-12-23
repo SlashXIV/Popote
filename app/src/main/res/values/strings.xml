@@ -135,7 +135,7 @@
     <string name="edit_add_photo">Ajouter une photo</string>
     <string name="edit_change_photo">Changer la photo</string>
     <string name="edit_name">Titre</string>
-    <string name="edit_name_hint">Curry de pois chiches</string>
+    <string name="edit_name_hint">Nom du plat</string>
     <string name="edit_title_missing">Donne un titre à la recette pour l’enregistrer.</string>
     <string name="edit_prep">Préparation</string>
     <string name="edit_cook">Cuisson</string>

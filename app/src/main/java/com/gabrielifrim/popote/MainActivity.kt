@@ -13,22 +13,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gabrielifrim.popote.ui.PopoteNavigation
-import com.gabrielifrim.popote.ui.component.EmptyBowl
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
+import com.gabrielifrim.popote.ui.component.ZoneHeader
+import com.gabrielifrim.popote.ui.component.sides
+import com.gabrielifrim.popote.ui.drawing.PlainHem
 import com.gabrielifrim.popote.ui.motion.LocalHapticsEnabled
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,10 +102,13 @@ data class OpenCooking(val recipeId: Long, val servings: Int, val step: Int)
 
 @Composable
 private fun StartFailed(retry: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(28.dp), Arrangement.spacedBy(14.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        EmptyBowl()
-        PopoteText(stringResource(R.string.start_failed_title), style = PopoteTheme.type.title, align = TextAlign.Center)
-        PopoteText(stringResource(R.string.start_failed_text), color = PopoteTheme.colors.mute, align = TextAlign.Center)
-        PopoteButton(stringResource(R.string.action_retry), retry)
+    // Pas de bol : une erreur ne ressemble pas à un carnet vide.
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        ZoneHeader(stringResource(R.string.start_failed_title))
+        PlainHem()
+        Column(Modifier.sides().padding(vertical = 24.dp), Arrangement.spacedBy(20.dp)) {
+            PopoteText(stringResource(R.string.start_failed_text))
+            PopoteButton(stringResource(R.string.action_retry), retry, Modifier.fillMaxWidth())
+        }
     }
 }

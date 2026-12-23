@@ -1,6 +1,7 @@
 package com.gabrielifrim.popote.ui.component
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,6 +62,7 @@ import com.gabrielifrim.popote.domain.browse
 import com.gabrielifrim.popote.ui.drawing.Band
 import com.gabrielifrim.popote.ui.drawing.Hem
 import com.gabrielifrim.popote.ui.drawing.PlainHem
+import com.gabrielifrim.popote.ui.drawing.Stripe
 import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 
@@ -115,9 +119,39 @@ fun StatusBarIcons(light: Boolean) {
     LaunchedEffect(light, night) { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !light }
 }
 
+/** Les marges d'un écran dont la couverture, elle, va de bord à bord. */
+@Composable
+fun Modifier.sides() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)
+
+/**
+ * Les boutons d'un écran qui s'ouvre sur une couverture de hauteur [cover] : ronds dessus, puis dans une barre pleine quand elle
+ * a défilé, avec le nom du plat et son ourlet. Ils ne recouvrent jamais ce qu'on lit.
+ */
+@Composable
+fun CoverBar(title: String, stripes: List<Stripe>, scroll: ScrollState, cover: Dp, onBack: () -> Unit, actions: @Composable (onPhoto: Boolean) -> Unit) {
+    val colors = PopoteTheme.colors
+    val turn = with(LocalDensity.current) { (coverHeight(cover) - 72.dp).toPx() } - WindowInsets.statusBars.getTop(LocalDensity.current)
+    val onPhoto by remember(turn) { derivedStateOf { scroll.value < turn } }
+    StatusBarIcons(light = onPhoto || colors.night)
+    if (onPhoto) PictureScrim()
+    Column(if (onPhoto) Modifier else Modifier.background(colors.surface)) {
+        Row(
+            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 8.dp, vertical = 6.dp),
+            Arrangement.spacedBy(if (onPhoto) 4.dp else 0.dp), Alignment.CenterVertically,
+        ) {
+            IconAction(Glyph.BACK, stringResource(R.string.action_back), onBack, onPhoto = onPhoto)
+            // Le titre est déjà lu plus haut : ici, il ne sert qu'aux yeux.
+            Box(Modifier.weight(1f).clearAndSetSemantics { }) { if (!onPhoto) PopoteText(title, style = PopoteTheme.type.name, maxLines = 1) }
+            actions(onPhoto)
+        }
+        if (!onPhoto) Hem(stripes, 12.dp)
+    }
+}
+
 /**
  * Un écran poussé : son titre sur la zone, l'ourlet, le contenu qui défile, et l'action principale épinglée en bas.
- * [below] se lit avec le titre, sur la zone ; [hem] : l'ourlet des plats, quand l'écran en montre.
+ * [below] se lit avec le titre, sur la zone ; [hem] : l'ourlet des plats, quand l'écran en montre ; [cover] : l'image qui ouvre
+ * la page, de bord à bord.
  */
 @Composable
 fun PushedScreen(
@@ -128,13 +162,17 @@ fun PushedScreen(
     detail: String? = null,
     below: @Composable ColumnScope.() -> Unit = {},
     hem: @Composable () -> Unit = { PlainHem() },
+    cover: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = PopoteTheme.colors
     Column(Modifier.fillMaxSize().background(colors.background)) {
         ZoneHeader(title, detail = detail, onBack = onBack, actions = actions, below = below)
         hem()
-        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp), content = content)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            cover()
+            Column(Modifier.sides().padding(top = 18.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp), content = content)
+        }
         Box(Modifier.fillMaxWidth().messageFloor().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))) {
             if (bottom != null) Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) { bottom() }
         }

@@ -13,6 +13,9 @@ object PopoteShapes {
     /** Dans un contrôle [Soft], à trois points du bord : les deux arrondis restent parallèles. */
     val SoftInner = RoundedCornerShape(11.dp)
 
+    /** Une case à cocher de 28 points : le même doux, à sa taille. */
+    val Check = RoundedCornerShape(8.dp)
+
     /** Une feuille, posée sur le bas de l'écran. */
     val Sheet = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
 }

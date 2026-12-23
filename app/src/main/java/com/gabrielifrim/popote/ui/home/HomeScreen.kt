@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -62,6 +63,7 @@ import com.gabrielifrim.popote.PopoteApp
 import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.RecipeSort
+import com.gabrielifrim.popote.domain.RecipeVocabulary
 import com.gabrielifrim.popote.domain.browse
 import com.gabrielifrim.popote.ui.component.ActionRow
 import com.gabrielifrim.popote.ui.component.Chip
@@ -144,7 +146,7 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
     val tonight = state.tonight
     val actions: @Composable RowScope.() -> Unit = {
         val label = stringResource(if (filter.searching) R.string.action_close_search else R.string.action_search)
-        IconAction(if (filter.searching) Glyph.CLOSE else Glyph.SEARCH, label, { model.filter.value = filter.copy(searching = !filter.searching, search = "") })
+        if (state.total > 0 || filter.searching) IconAction(if (filter.searching) Glyph.CLOSE else Glyph.SEARCH, label, { model.filter.value = filter.copy(searching = !filter.searching, search = "") })
         IconAction(Glyph.PLUS, stringResource(R.string.action_add), { adding = true })
         IconAction(Glyph.GEAR, stringResource(R.string.settings_title), { open("settings") })
     }
@@ -161,7 +163,8 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
             }
             PlainHem()
         }
-        Box(Modifier.weight(1f)) {
+        if (state.total == 0) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.Center) { Empty(stringResource(R.string.home_empty_title), stringResource(R.string.home_empty_text)) { adding = true } }
+        else Box(Modifier.weight(1f)) {
             LazyVerticalGrid(
                 GridCells.Adaptive(150.dp),
                 Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
@@ -183,7 +186,7 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
                         }
                     }
                 }
-                if (state.total > 0) wide("filtres") {
+                wide("filtres") {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 8.dp, end = 20.dp, bottom = 8.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                         IconAction(Glyph.SORT, stringResource(R.string.sort_by, stringResource(sortLabels.getValue(state.sort))), { sorting = true })
                         FilterWord(stringResource(R.string.home_favorites), filter.favorites) { model.filter.value = filter.copy(favorites = it) }
@@ -191,10 +194,7 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
                     }
                 }
                 if (filter.searching) wide("cuisiner avec") { ActionRow(stringResource(R.string.cookwith_title), { open("cookwith") }, Modifier.padding(horizontal = 20.dp), help = stringResource(R.string.cookwith_help)) }
-                if (state.recipes.isEmpty()) wide("vide") {
-                    val none = state.total == 0
-                    Empty(if (none) { { adding = true } } else null, stringResource(if (none) R.string.home_empty_title else R.string.home_no_match_title), stringResource(if (none) R.string.home_empty_text else R.string.home_no_match_text))
-                }
+                if (state.recipes.isEmpty()) wide("vide") { Empty(stringResource(R.string.home_no_match_title), stringResource(R.string.home_no_match_text)) }
                 items(state.recipes, key = { it.id }) { recipe ->
                     // La couverture du plat du soir est déjà à l'écran : deux éléments partagés de même clé se gêneraient.
                     RecipeCard(recipe, shared = recipe.id != tonight?.recipe?.id, onClick = { openRecipe(recipe.id) })
@@ -287,9 +287,9 @@ private fun RecipeCard(recipe: Recipe, shared: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Empty(onAdd: (() -> Unit)?, title: String, text: String) {
+private fun Empty(title: String, text: String, onAdd: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 34.dp, vertical = 56.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
-        EmptyBowl()
+        EmptyBowl(RecipeVocabulary.aisles.first())
         PopoteText(title, style = PopoteTheme.type.page, align = TextAlign.Center)
         PopoteText(text, color = PopoteTheme.colors.mute, align = TextAlign.Center)
         if (onAdd != null) PopoteButton(stringResource(R.string.action_add), onAdd, Modifier.fillMaxWidth())

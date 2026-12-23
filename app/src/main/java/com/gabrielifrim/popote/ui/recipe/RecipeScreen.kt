@@ -5,7 +5,6 @@ import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,13 +20,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,17 +60,17 @@ import com.gabrielifrim.popote.domain.RecipeTextFormat
 import com.gabrielifrim.popote.domain.scale
 import com.gabrielifrim.popote.ui.component.ActionRow
 import com.gabrielifrim.popote.ui.component.ButtonKind
+import com.gabrielifrim.popote.ui.component.CoverBar
 import com.gabrielifrim.popote.ui.component.Glyph
 import com.gabrielifrim.popote.ui.component.IconAction
 import com.gabrielifrim.popote.ui.component.LocalMessages
-import com.gabrielifrim.popote.ui.component.PictureScrim
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.Sheet
-import com.gabrielifrim.popote.ui.component.StatusBarIcons
 import com.gabrielifrim.popote.ui.component.coverHeight
 import com.gabrielifrim.popote.ui.component.messageFloor
+import com.gabrielifrim.popote.ui.component.sides
 import com.gabrielifrim.popote.ui.component.spokenAs
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.drawing.Hem
@@ -151,7 +148,7 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
                 PopoteButton(stringResource(R.string.action_cook), { onCook(servings) }, Modifier.weight(1f))
             }
         }
-        RecipeBar(recipe.title, stripes, scroll, onBack) { onPhoto ->
+        CoverBar(recipe.title, stripes, scroll, COVER, onBack) { onPhoto ->
             IconAction(
                 Glyph.STAR, stringResource(if (recipe.favorite) R.string.action_unfavorite else R.string.action_favorite), model::toggleFavorite,
                 tint = PopoteTheme.colors.accent, filled = recipe.favorite, onPhoto = onPhoto,
@@ -180,34 +177,6 @@ private fun share(context: Context, recipe: Recipe, servings: Int) {
 private val COVER = 260.dp
 
 @Composable
-private fun Modifier.sides() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)
-
-/**
- * Les boutons de la fiche : ronds sur la couverture, puis dans une barre pleine quand elle a défilé, avec le nom du plat et
- * son ourlet. Ils ne recouvrent jamais ce qu'on lit.
- */
-@Composable
-private fun RecipeBar(title: String, stripes: List<Stripe>, scroll: ScrollState, onBack: () -> Unit, actions: @Composable (onPhoto: Boolean) -> Unit) {
-    val colors = PopoteTheme.colors
-    val turn = with(LocalDensity.current) { (coverHeight(COVER) - 72.dp).toPx() } - WindowInsets.statusBars.getTop(LocalDensity.current)
-    val onPhoto by remember(turn) { derivedStateOf { scroll.value < turn } }
-    StatusBarIcons(light = onPhoto || colors.night)
-    if (onPhoto) PictureScrim()
-    Column(if (onPhoto) Modifier else Modifier.background(colors.surface)) {
-        Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 8.dp, vertical = 6.dp),
-            Arrangement.spacedBy(if (onPhoto) 4.dp else 0.dp), Alignment.CenterVertically,
-        ) {
-            IconAction(Glyph.BACK, stringResource(R.string.action_back), onBack, onPhoto = onPhoto)
-            // Le titre est déjà lu plus haut : ici, il ne sert qu'aux yeux.
-            Box(Modifier.weight(1f).clearAndSetSemantics { }) { if (!onPhoto) PopoteText(title, style = PopoteTheme.type.name, maxLines = 1) }
-            actions(onPhoto)
-        }
-        if (!onPhoto) Hem(stripes, 12.dp)
-    }
-}
-
-@Composable
 private fun Heading(recipe: Recipe) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     PopoteText(recipe.title, Modifier.semantics { heading() }, PopoteTheme.type.poster)
     val times = listOfNotNull(
@@ -226,13 +195,13 @@ private fun LastTime(journal: List<CookedEntity>, onOpen: () -> Unit) {
     ActionRow(title, onOpen, help = if (last != null) stringResource(R.string.journal_last_note, dayLabel(last.at), last.note!!) else stringResource(R.string.journal_last, dayLabel(journal.first().at)))
 }
 
-/** Portions : les chiffres roulent, TalkBack lit « 4 portions ». */
+/** Portions : les chiffres roulent, TalkBack lit « 4 portions ». [rule] : un filet au-dessus, sauf sous un champ qui a déjà sa ligne. */
 @Composable
-fun ServingsStepper(servings: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun ServingsStepper(servings: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier, rule: Boolean = true) {
     val colors = PopoteTheme.colors
     val haptics = rememberHaptics()
     fun step(delta: Int) { val next = (servings + delta).coerceIn(1, MAX_SERVINGS); if (next != servings) { haptics.tick(); onChange(next) } }
-    Row(modifier.fillMaxWidth().drawBehind { drawRect(colors.line, size = size.copy(height = 1.dp.toPx())) }.padding(vertical = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().drawBehind { if (rule) drawRect(colors.line, size = size.copy(height = 1.dp.toPx())) }.padding(vertical = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         IconAction(Glyph.MINUS, stringResource(R.string.recipe_less), { step(-1) })
         val spoken = servingsLabel(servings)
         Row(Modifier.clearAndSetSemantics { contentDescription = spoken; liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(10.dp)) {

@@ -16,16 +16,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,12 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -51,6 +60,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.os.BundleCompat
@@ -75,16 +86,23 @@ import com.gabrielifrim.popote.domain.fold
 import com.gabrielifrim.popote.domain.matches
 import com.gabrielifrim.popote.ui.component.ButtonKind
 import com.gabrielifrim.popote.ui.component.Chip
+import com.gabrielifrim.popote.ui.component.CoverBar
 import com.gabrielifrim.popote.ui.component.Field
 import com.gabrielifrim.popote.ui.component.Glyph
 import com.gabrielifrim.popote.ui.component.IconAction
+import com.gabrielifrim.popote.ui.component.IngredientRow
 import com.gabrielifrim.popote.ui.component.LocalMessages
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
-import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.Sheet
+import com.gabrielifrim.popote.ui.component.bleed
+import com.gabrielifrim.popote.ui.component.coverHeight
+import com.gabrielifrim.popote.ui.component.messageFloor
+import com.gabrielifrim.popote.ui.component.sides
 import com.gabrielifrim.popote.ui.drawing.Bowl
+import com.gabrielifrim.popote.ui.drawing.Hem
+import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.imports.aiInstructions
 import com.gabrielifrim.popote.ui.imports.warningText
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
@@ -92,6 +110,7 @@ import com.gabrielifrim.popote.ui.recipe.ServingsStepper
 import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import java.io.Serializable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -185,7 +204,8 @@ class EditViewModel(private val app: PopoteApp, private val id: Long, private va
     private companion object { const val DRAFT = "draft" }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private val COVER = 210.dp
+
 @Composable
 fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
     val model = viewModel { EditViewModel(app, id, createSavedStateHandle()) }
@@ -198,59 +218,38 @@ fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
     var line by rememberSaveable { mutableStateOf<Int?>(null) } // rang en cours de saisie, -1 pour un nouvel ingrédient
     var photoSheet by rememberSaveable { mutableStateOf(false) }
 
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
     val leave = { if (model.changed) leaving = true else onBack() }
-    val save = { model.save { haptics.confirm(); onBack() } }
+    val save = {
+        model.save { haptics.confirm(); onBack() }
+        if (model.titleMissing) scope.launch { scroll.animateScrollTo(0) } // l'erreur est tout en haut, le bouton toujours en bas
+    }
     BackHandler(onBack = leave)
 
-    PushedScreen(stringResource(if (id == 0L) R.string.edit_new else R.string.edit_title), leave, bottom = { PopoteButton(stringResource(R.string.edit_save), save, Modifier.fillMaxWidth()) }) {
-        // La couverture se dessine pendant la saisie ; toucher ajoute une photo.
-        val photoLabel = stringResource(if (draft.photo == null) R.string.edit_add_photo else R.string.edit_change_photo)
-        Box(Modifier.fillMaxWidth().height(170.dp).clipToBounds().clickable(onClickLabel = photoLabel, role = Role.Button) { photoSheet = true }) {
-            RecipePicture(draft.toRecipe(null), Modifier.fillMaxWidth().height(170.dp))
-            Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).background(PopoteTheme.colors.surface, CircleShape).padding(horizontal = 14.dp, vertical = 9.dp)) { PopoteText(photoLabel, style = PopoteTheme.type.strong) }
-        }
-        val missing = stringResource(R.string.edit_title_missing)
-        Field(draft.title, { model.titleMissing = false; model.edit { copy(title = it) } }, stringResource(R.string.edit_name), Modifier.fillMaxWidth(), stringResource(R.string.edit_name_hint),
-            error = missing.takeIf { model.titleMissing }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next))
-        ServingsStepper(draft.servings, { model.edit { copy(servings = it) } })
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val digits = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
-            Field(draft.prep, { v -> model.edit { copy(prep = v.filter(Char::isDigit).take(4)) } }, stringResource(R.string.edit_prep), Modifier.weight(1f), suffix = stringResource(R.string.unit_minutes), keyboardOptions = digits)
-            Field(draft.cook, { v -> model.edit { copy(cook = v.filter(Char::isDigit).take(4)) } }, stringResource(R.string.edit_cook), Modifier.weight(1f), suffix = stringResource(R.string.unit_minutes), keyboardOptions = digits)
-        }
-
-        Heading(stringResource(R.string.edit_ingredients))
-        Column {
-            draft.lines.forEachIndexed { i, item ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { line = i }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    Bowl(item.name, item.aisle, size = 52.dp)
-                    PopoteText(item.name, Modifier.weight(1f), PopoteTheme.type.strong)
-                    PopoteText(QuantityFormat.label(item.quantity, item.unit), style = PopoteTheme.type.figure)
-                }
-                Spacer(Modifier.fillMaxWidth().height(1.dp).background(PopoteTheme.colors.line))
+    val name = stringResource(if (id == 0L) R.string.edit_new else R.string.edit_title)
+    val stripes = rememberStripes(draft.lines)
+    // Le plan de travail dépend du titre : il attend la fin du mot, sinon il change de couleur à chaque lettre.
+    var settledTitle by remember { mutableStateOf(draft.title) }
+    LaunchedEffect(draft.title) { delay(700); settledTitle = draft.title }
+    Box(Modifier.fillMaxSize().background(PopoteTheme.colors.background).semantics { paneTitle = name }) {
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).verticalScroll(scroll)) {
+                // La couverture et ses rayures se complètent à chaque ingrédient. La toucher ajoute une photo, comme le bouton posé dessus.
+                RecipePicture(draft.toRecipe(null).copy(title = settledTitle), Modifier.fillMaxWidth().height(coverHeight(COVER)).clearAndSetSemantics { }.clickable { photoSheet = true })
+                Hem(stripes, 24.dp)
+                Column(Modifier.sides().padding(top = 18.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) { Form(model, draft, knownTags) { line = it } }
+            }
+            Box(Modifier.fillMaxWidth().messageFloor().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                PopoteButton(stringResource(R.string.edit_save), save, Modifier.fillMaxWidth())
             }
         }
-        PopoteButton(stringResource(R.string.edit_add_ingredient), { line = -1 }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
-
-        Heading(stringResource(R.string.recipe_steps))
-        Field(draft.steps, { model.edit { copy(steps = it) } }, stringResource(R.string.edit_steps_help), Modifier.fillMaxWidth(), stringResource(R.string.edit_steps_hint), minLines = 5, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences), look = stepLook(draft.lines))
-
-        Heading(stringResource(R.string.edit_tags))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (tag in (knownTags + draft.tags).distinct()) Chip(tag, tag in draft.tags, { on -> haptics.tick(); model.edit { copy(tags = if (on) tags + tag else tags - tag) } })
+        CoverBar(draft.title.ifBlank { name }, stripes, scroll, COVER, leave) { onPhoto ->
+            if (onPhoto) Box(
+                Modifier.heightIn(min = 48.dp).padding(2.dp).shadow(4.dp, CircleShape).background(PopoteTheme.colors.surface, CircleShape).clip(CircleShape).clickable(role = Role.Button) { photoSheet = true }.padding(horizontal = 18.dp, vertical = 10.dp),
+                Alignment.Center,
+            ) { PopoteText(stringResource(if (draft.photo == null) R.string.edit_add_photo else R.string.edit_change_photo), style = PopoteTheme.type.strong) }
         }
-        var newTag by remember { mutableStateOf("") }
-        val addTag = {
-            val typed = newTag.trim()
-            if (typed.isNotEmpty()) { val tag = knownTags.find { fold(it) == fold(typed) } ?: typed; model.edit { copy(tags = tags + tag) }; newTag = "" }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Field(newTag, { newTag = it }, null, Modifier.weight(1f), stringResource(R.string.edit_new_tag), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { addTag() })
-            IconAction(Glyph.PLUS, stringResource(R.string.edit_add_tag), addTag)
-        }
-
-        Field(draft.notes, { model.edit { copy(notes = it) } }, stringResource(R.string.recipe_notes), Modifier.fillMaxWidth(), stringResource(R.string.edit_notes_hint), minLines = 2, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
-        AiHelp(model, knownTags)
     }
 
     line?.let { index ->
@@ -267,6 +266,48 @@ fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
         PopoteButton(stringResource(R.string.leave_discard), { leaving = false; onBack() }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
         PopoteButton(stringResource(R.string.leave_continue), close, Modifier.fillMaxWidth(), ButtonKind.SOFT)
     }
+}
+
+/** Ce qu'on remplit. [openLine] : le rang d'un ingrédient à modifier, -1 pour en ajouter un. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Form(model: EditViewModel, draft: Draft, knownTags: List<String>, openLine: (Int) -> Unit) {
+    val haptics = rememberHaptics()
+    val missing = stringResource(R.string.edit_title_missing)
+    // Sur plusieurs lignes à l'affichage, jamais dans le titre : une coupure collée devient une espace.
+    Field(draft.title, { model.titleMissing = false; model.edit { copy(title = it.replace('\n', ' ')) } }, stringResource(R.string.edit_name), Modifier.fillMaxWidth(), stringResource(R.string.edit_name_hint),
+        error = missing.takeIf { model.titleMissing }, singleLine = false, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+        style = PopoteTheme.type.page.copy(lineBreak = LineBreak.Simple, hyphens = Hyphens.None), underlined = true)
+    ServingsStepper(draft.servings, { model.edit { copy(servings = it) } }, rule = false)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val digits = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
+        Field(draft.prep, { v -> model.edit { copy(prep = v.filter(Char::isDigit).take(4)) } }, stringResource(R.string.edit_prep), Modifier.weight(1f), suffix = stringResource(R.string.unit_minutes), keyboardOptions = digits, style = PopoteTheme.type.figure)
+        Field(draft.cook, { v -> model.edit { copy(cook = v.filter(Char::isDigit).take(4)) } }, stringResource(R.string.edit_cook), Modifier.weight(1f), suffix = stringResource(R.string.unit_minutes), keyboardOptions = digits, style = PopoteTheme.type.figure)
+    }
+
+    Heading(stringResource(R.string.edit_ingredients))
+    if (draft.lines.isNotEmpty()) Column { draft.lines.forEachIndexed { i, item -> IngredientRow(item) { openLine(i) } } }
+    PopoteButton(stringResource(R.string.edit_add_ingredient), { openLine(-1) }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
+
+    Heading(stringResource(R.string.recipe_steps))
+    Field(draft.steps, { model.edit { copy(steps = it) } }, stringResource(R.string.edit_steps_help), Modifier.fillMaxWidth(), stringResource(R.string.edit_steps_hint), minLines = 5, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences), look = stepLook(draft.lines))
+
+    Heading(stringResource(R.string.edit_tags))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (tag in (knownTags + draft.tags).distinct()) Chip(tag, tag in draft.tags, { on -> haptics.tick(); model.edit { copy(tags = if (on) tags + tag else tags - tag) } })
+    }
+    var newTag by remember { mutableStateOf("") }
+    val addTag = {
+        val typed = newTag.trim()
+        if (typed.isNotEmpty()) { val tag = knownTags.find { fold(it) == fold(typed) } ?: typed; model.edit { copy(tags = tags + tag) }; newTag = "" }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Field(newTag, { newTag = it }, null, Modifier.weight(1f), stringResource(R.string.edit_new_tag), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { addTag() })
+        IconAction(Glyph.PLUS, stringResource(R.string.edit_add_tag), addTag)
+    }
+
+    Field(draft.notes, { model.edit { copy(notes = it) } }, stringResource(R.string.recipe_notes), Modifier.fillMaxWidth(), stringResource(R.string.edit_notes_hint), minLines = 2, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
+    AiHelp(model, knownTags)
 }
 
 @Composable
@@ -287,18 +328,18 @@ private fun AiHelp(model: EditViewModel, tags: List<String>) {
     val filled = stringResource(R.string.ai_filled)
     Heading(stringResource(R.string.ai_title))
     PopoteText(stringResource(R.string.ai_help), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PopoteButton(stringResource(R.string.ai_copy), {
             val ask = model.asText()?.let { "$askRemodel\n\n$it" } ?: askNew
             scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Popote", "$instructions\n$ask"))); haptics.tick(); messages.show(copied) }
-        }, Modifier.weight(1f), ButtonKind.SOFT)
+        }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
         PopoteButton(stringResource(R.string.ai_paste), {
             scope.launch {
                 val clip = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }
                 val text = clip?.getItemAt(0)?.text?.toString().orEmpty()
                 if (model.paste(text)) { haptics.confirm(); messages.show(filled) } else messages.show(nothing)
             }
-        }, Modifier.weight(1f), ButtonKind.SOFT)
+        }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
     }
     for (warning in model.warnings) PopoteText(warningText(warning), style = PopoteTheme.type.small, color = PopoteTheme.colors.danger)
 }
@@ -348,7 +389,7 @@ private fun IngredientSheet(initial: IngredientLine?, catalog: List<IngredientEn
         val suggestions = if (name.isBlank() || known != null) emptyList() else catalog.filter { matches(it.name, name) }.take(6)
         if (suggestions.isNotEmpty()) Choices(suggestions.map { it.name }, null) { name = it; aisle = null }
         val unreadable = stringResource(R.string.ingredient_bad_quantity)
-        Field(quantity, { quantity = it; badQuantity = false }, stringResource(R.string.ingredient_quantity), Modifier.fillMaxWidth(), error = unreadable.takeIf { badQuantity }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done))
+        Field(quantity, { quantity = it; badQuantity = false }, stringResource(R.string.ingredient_quantity), Modifier.fillMaxWidth(), error = unreadable.takeIf { badQuantity }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), style = PopoteTheme.type.figure)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (fraction in listOf("¼", "⅓", "½", "¾")) {
                 Box(
@@ -359,9 +400,9 @@ private fun IngredientSheet(initial: IngredientLine?, catalog: List<IngredientEn
             }
         }
         val none = stringResource(R.string.ingredient_no_unit)
-        PopoteText(stringResource(R.string.ingredient_unit), style = PopoteTheme.type.strong, color = PopoteTheme.colors.mute)
+        PopoteText(stringResource(R.string.ingredient_unit), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
         Choices(listOf(none) + (RecipeVocabulary.units + listOfNotNull(unit)).distinct(), unit ?: none) { unit = it.takeIf { u -> u != none } }
-        PopoteText(stringResource(R.string.ingredient_aisle), style = PopoteTheme.type.strong, color = PopoteTheme.colors.mute)
+        PopoteText(stringResource(R.string.ingredient_aisle), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
         Choices(RecipeVocabulary.aisles, shownAisle) { aisle = it }
     }
 }
@@ -370,7 +411,7 @@ private fun IngredientSheet(initial: IngredientLine?, catalog: List<IngredientEn
 private fun Choices(options: List<String>, selected: String?, onPick: (String) -> Unit) {
     // Le choix fait à l'ouverture passe devant : « pièce » serait hors de l'écran.
     val first = remember { selected }
-    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp)) {
         for (option in options.sortedByDescending { it == first }) Chip(option, option == selected, { onPick(option) })
     }
 }

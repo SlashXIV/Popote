@@ -19,11 +19,14 @@ sur un torchon, et **le torchon est la page**.
 | Écran | Ce que font les rayures |
 |---|---|
 | Accueil, fiche | l'ourlet sous la couverture ; le torchon dessiné dans la couverture porte les mêmes |
-| Bols (fiche, cuisson, servi, Cuisiner avec) | les lisières du torchon sur lequel ils sont posés |
+| Bols (fiche, cuisson, servi) | les lisières du torchon sur lequel ils sont posés |
+| Cuisiner avec | une rayure de lisière par ingrédient choisi, dans l'ordre où on l'a pris |
 | Semaine | un jour prévu est tissé, un jour libre reste nu ; deux plats le même jour se partagent la bande |
 | Cuisiner, courses | un pan par étape, un fil par article : ils se tissent à mesure |
 | À table | le ruban d'une cuisson qui tourne toute seule |
-| Formulaire, imports, réglages | rien : le lin, l'ourlet neutre et les lettres suffisent |
+| Écrire, lecture d'une page | l'ourlet sous la couverture : une rayure de plus à chaque ingrédient |
+| Coller un texte | la bande sous chaque recette reconnue |
+| Réglages, premier lancement | rien : le lin, l'ourlet neutre et les lettres suffisent |
 
 **Les fils** (`Threads`) gardent chacun leur place, dans l'ordre du magasin. Au-delà de seize ils passent sur deux rangs, quatre
 au plus : trop étroits, ils ressemblaient à des caractères manquants. En cuisine, un pan se tisse de ce qu'on vient de verser ;
@@ -41,6 +44,9 @@ Une rayure n'est jamais la seule information : le nom est toujours écrit à cô
   Condensed pour les heures, durées et quantités. Styles nommés par usage dans `Type.kt`.
 - **Chiffres géants** (`numeral`) : l'étape, l'heure du repas, le nombre de fois. Taille fixe, ils ne suivent pas la police du
   système : déjà lisibles de loin, ils déborderaient.
+- **Un titre s'écrit en affiche**, souligné au lieu d'encadré (`Field(underlined)`). Son exemple est une consigne, en plus pâle : à
+  cette taille, un exemple se lirait comme une réponse déjà donnée.
+- **Une erreur ne ressemble jamais à un vide** : pas de bol, la cause sous le champ, puis la suite. Elle s'efface dès qu'on corrige.
 - En pesant, on cherche le chiffre : la quantité passe avant le nom.
 - Le bord d'un bol a la couleur du **rayon** : c'est une donnée. Pas de surtitre au-dessus d'un titre, pas de cartes, pas de
   blanc ni de noir purs, pas de fausse couture ni de tissu sous un texte.
@@ -57,6 +63,6 @@ animations.
 
 ## Accessibilité
 - Une phrase par élément (« 200 grammes, farine »), titres de section, cibles d'au moins 48 dp.
-- Au-delà de 140 % de police, les bols de la fiche et la frise « À table » passent en liste, et les courses n'écrivent plus que
-  le nom des plats.
+- Au-delà de 140 % de police, les bols de la fiche et la frise « À table » passent en liste, ceux de « Cuisiner avec » se mettent
+  à deux par rang, et les courses n'écrivent plus que le nom des plats.
 - Le minuteur s'annonce à la fin, jamais chaque seconde. L'ordre des rayons se règle avec des flèches.

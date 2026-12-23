@@ -2,17 +2,19 @@ package com.gabrielifrim.popote.ui.imports
 
 import android.content.ClipData
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,9 +46,11 @@ import com.gabrielifrim.popote.ui.component.LocalMessages
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.PushedScreen
-import com.gabrielifrim.popote.ui.component.RecipeRow
+import com.gabrielifrim.popote.ui.drawing.Hem
+import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.servingsLabel
+import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -101,26 +105,35 @@ fun ImportScreen(app: PopoteApp, onBack: () -> Unit) {
         bottom = if (count == 0) null else { { PopoteButton(pluralStringResource(R.plurals.import_save, count, count), { model.save { haptics.confirm(); messages.show(savedText); onBack() } }, Modifier.fillMaxWidth()) } },
     ) {
         PopoteText(stringResource(R.string.import_help), color = PopoteTheme.colors.mute)
-        PopoteButton(stringResource(R.string.ai_copy), { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Popote", instructions))); haptics.tick(); messages.show(copied) } }, kind = ButtonKind.SOFT)
-        Field(text, { text = it; if (it.isNotBlank()) model.read(it) }, stringResource(R.string.import_field), Modifier.fillMaxWidth(), stringResource(R.string.import_field_hint), minLines = if (candidates.isNullOrEmpty()) 6 else 2, maxLines = if (candidates.isNullOrEmpty()) Int.MAX_VALUE else 4)
-        if (candidates != null && candidates.isEmpty() && text.isNotBlank()) PopoteText(stringResource(R.string.import_nothing), color = PopoteTheme.colors.danger)
-        candidates?.forEachIndexed { i, candidate -> CandidateCard(candidate) { haptics.tick(); model.toggle(i) } }
+        PopoteButton(stringResource(R.string.ai_copy), { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Popote", instructions))); haptics.tick(); messages.show(copied) } }, Modifier.fillMaxWidth(), ButtonKind.SOFT)
+        Field(text, { text = it; if (it.isNotBlank()) model.read(it) }, stringResource(R.string.import_field), Modifier.fillMaxWidth(), stringResource(R.string.import_field_hint), stringResource(R.string.import_nothing).takeIf { candidates != null && candidates.isEmpty() && text.isNotBlank() }, minLines = if (candidates.isNullOrEmpty()) 6 else 2, maxLines = if (candidates.isNullOrEmpty()) Int.MAX_VALUE else 4)
+        candidates?.forEachIndexed { i, candidate -> CandidateRow(candidate) { haptics.tick(); model.toggle(i) } }
     }
 }
 
+/** Une recette reconnue, à cocher : ce qu'elle contient, ce qui cloche, et ses rayures. */
 @Composable
-private fun CandidateCard(candidate: Candidate, onToggle: () -> Unit) {
+private fun CandidateRow(candidate: Candidate, onToggle: () -> Unit) {
     val colors = PopoteTheme.colors
-    val recipe = if (candidate.canSave) candidate.recipe else candidate.recipe.copy(title = stringResource(R.string.import_untitled))
+    val recipe = candidate.recipe
     Column(
-        Modifier.fillMaxWidth().toggleable(candidate.selected, enabled = candidate.canSave, role = Role.Checkbox) { onToggle() },
-        Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().toggleable(candidate.selected, enabled = candidate.canSave, role = Role.Checkbox) { onToggle() }.padding(top = 6.dp),
+        Arrangement.spacedBy(10.dp),
     ) {
-        RecipeRow(recipe, listOf(servingsLabel(recipe.servings), pluralStringResource(R.plurals.ingredients, recipe.ingredients.size, recipe.ingredients.size)).joinToString(", ")) {
-            Icon(if (candidate.selected) Glyph.CHECK else Glyph.PLUS, tint = if (candidate.selected) colors.accent else colors.line)
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            val on = candidate.selected
+            Box(
+                Modifier.size(28.dp).background(if (on) colors.accent else colors.surface, PopoteShapes.Check).border(2.dp, if (on) colors.accent else if (candidate.canSave) colors.edge else colors.line, PopoteShapes.Check),
+                Alignment.Center,
+            ) { if (on) Icon(Glyph.CHECK, tint = colors.onAccent, size = 20.dp) }
+            Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+                PopoteText(if (candidate.canSave) recipe.title else stringResource(R.string.import_untitled), style = PopoteTheme.type.name)
+                PopoteText(listOf(servingsLabel(recipe.servings), pluralStringResource(R.plurals.ingredients, recipe.ingredients.size, recipe.ingredients.size)).joinToString(", "), style = PopoteTheme.type.small, color = colors.mute)
+                if (candidate.duplicate) PopoteText(stringResource(R.string.import_duplicate), style = PopoteTheme.type.small, color = colors.danger)
+                for (warning in candidate.warnings) PopoteText(warningText(warning), style = PopoteTheme.type.small, color = colors.danger)
+            }
         }
-        val notes = listOfNotNull(if (candidate.duplicate) stringResource(R.string.import_duplicate) else null) + candidate.warnings.map { warningText(it) }
-        for (note in notes) Row(Modifier.padding(bottom = 2.dp), verticalAlignment = Alignment.Top) { PopoteText(note, style = PopoteTheme.type.small, color = colors.danger) }
+        Hem(rememberStripes(recipe.ingredients), 9.dp)
     }
 }
 
