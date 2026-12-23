@@ -51,6 +51,7 @@ fun Field(
     error: String? = null,
     suffix: String? = null,
     minLines: Int = 1,
+    maxLines: Int = Int.MAX_VALUE,
     singleLine: Boolean = minLines == 1,
     align: TextAlign = TextAlign.Unspecified,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -63,7 +64,7 @@ fun Field(
     val shape = RoundedCornerShape(14.dp)
     BasicTextField(
         value, onValueChange, modifier.then(if (error != null) Modifier.semantics { error(error) } else Modifier),
-        textStyle = PopoteTheme.type.body.copy(color = colors.ink, textAlign = align), singleLine = singleLine, minLines = minLines,
+        textStyle = PopoteTheme.type.body.copy(color = colors.ink, textAlign = align), singleLine = singleLine, minLines = minLines, maxLines = if (singleLine) 1 else maxLines,
         keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, interactionSource = interaction, cursorBrush = SolidColor(colors.accent), visualTransformation = look,
         decorationBox = { inner ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

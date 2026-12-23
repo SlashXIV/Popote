@@ -62,8 +62,15 @@ class Timers(private val context: Context) {
     /** L'alarme a sonné. */
     fun ring(id: Int) { state.value.find { it.id == id }?.let(notifier::ring) }
 
-    /** Après un redémarrage, les alarmes ont disparu : on les remet, et on signale ce qui a fini entre-temps. */
-    fun rearm() = state.value.forEach { if (it.endsAt <= System.currentTimeMillis()) notifier.ring(it) else arm(it) }
+    /** Un arrêt forcé (gestionnaire de batterie) efface les alarmes : on les remet à l'ouverture de l'app. */
+    fun armRunning() = state.value.filter { it.endsAt > System.currentTimeMillis() }.forEach(::arm)
+
+    /** Après un redémarrage : on remet les alarmes et on signale ce qui vient de finir, pas un minuteur de la veille. */
+    fun rearm() {
+        armRunning()
+        val now = System.currentTimeMillis()
+        for (timer in state.value.filter { it.endsAt <= now }) if (now - timer.endsAt < STALE_MS) notifier.ring(timer) else stop(timer.id)
+    }
 
     private fun arm(timer: KitchenTimer) {
         val pending = pending(timer.id)
@@ -82,6 +89,7 @@ class Timers(private val context: Context) {
 
     private companion object {
         const val KEY = "timers"
+        const val STALE_MS = 15 * 60_000L
     }
 }
 

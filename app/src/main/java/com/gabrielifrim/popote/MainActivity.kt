@@ -38,13 +38,10 @@ class MainActivity : ComponentActivity() {
     private val shared = MutableStateFlow<String?>(null)
 
     private fun read(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_SEND) {
-            shared.value = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
-            intent.action = null
+        when (intent?.action) {
+            Intent.ACTION_SEND -> shared.value = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+            OPEN_COOKING -> opened.value = OpenCooking(intent.getLongExtra(RECIPE, 0), intent.getIntExtra(SERVINGS, 1), intent.getIntExtra(STEP, 0))
         }
-        if (intent?.action != OPEN_COOKING) return
-        opened.value = OpenCooking(intent.getLongExtra(RECIPE, 0), intent.getIntExtra(SERVINGS, 1), intent.getIntExtra(STEP, 0))
-        intent.action = null // une rotation ne rouvre pas la cuisson
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -57,7 +54,12 @@ class MainActivity : ComponentActivity() {
         // L'icône reste affichée pendant la reprise des recettes : jamais une liste vide par erreur.
         installSplashScreen().setKeepOnScreenCondition { app.startup.value == Startup.LOADING }
         super.onCreate(savedInstanceState)
-        read(intent)
+        // Android redonne la même demande après une rotation, un arrêt en arrière-plan ou depuis les applis récentes : on n'y répond qu'une fois.
+        if (savedInstanceState == null) {
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) read(intent)
+            app.timers.armRunning()
+            app.plans.armNext()
+        }
         setContent {
             val settings by app.settings.settings.collectAsStateWithLifecycle()
             val startup by app.startup.collectAsStateWithLifecycle()

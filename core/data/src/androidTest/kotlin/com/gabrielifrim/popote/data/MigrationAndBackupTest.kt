@@ -290,9 +290,10 @@ class MigrationAndBackupTest {
 
     @Test
     fun seules_les_photos_orphelines_sont_effacees() = runTest {
-        for (name in listOf("recipe_a.jpg", "recipe_b.jpg", "recipe_a.min.jpg", "autre.txt")) File(photos, name).writeBytes(byteArrayOf(1))
+        for (name in listOf("recipe_a.jpg", "recipe_b.jpg", "recipe_a.min.jpg", "autre.txt", "recipe_brouillon.jpg")) File(photos, name).writeBytes(byteArrayOf(1))
+        for (file in photos.listFiles()!!) if (file.name != "recipe_brouillon.jpg") file.setLastModified(System.currentTimeMillis() - 2 * 24 * 3_600_000L)
         repository.save(Recipe("Soupe", 2, null, null, emptyList(), emptyList(), emptyList(), null, photo = "recipe_a.jpg"))
         repository.deleteOrphanPhotos()
-        assertThat(photos.list()!!.toList()).containsExactly("recipe_a.jpg", "autre.txt")
+        assertThat(photos.list()!!.toList()).containsExactly("recipe_a.jpg", "autre.txt", "recipe_brouillon.jpg")
     }
 }

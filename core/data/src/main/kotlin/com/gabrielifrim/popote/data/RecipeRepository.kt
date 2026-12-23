@@ -69,11 +69,13 @@ class RecipeRepository(private val db: PopoteDatabase, private val photosDir: Fi
 
     /**
      * Efface les photos qu'aucune recette n'utilise (recette supprimée, photo remplacée, saisie abandonnée).
-     * Au démarrage seulement : « Annuler » après une suppression retrouve ainsi sa photo.
+     * Au démarrage seulement : « Annuler » après une suppression retrouve ainsi sa photo. Et seulement au bout d'un
+     * jour : une photo récente peut appartenir à une saisie que l'arrêt de l'app a interrompue.
      */
     suspend fun deleteOrphanPhotos() {
         val used = dao.photos().toSet()
-        photosDir.listFiles { file -> file.name.startsWith(PHOTO_PREFIX) && file.name !in used }?.forEach { it.delete() }
+        val yesterday = System.currentTimeMillis() - 24 * 3_600_000L
+        photosDir.listFiles { file -> file.name.startsWith(PHOTO_PREFIX) && file.name !in used && file.lastModified() < yesterday }?.forEach { it.delete() }
     }
 
     companion object {

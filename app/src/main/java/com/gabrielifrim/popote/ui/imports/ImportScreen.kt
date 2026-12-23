@@ -89,7 +89,8 @@ fun ImportScreen(app: PopoteApp, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val tags by model.tags.collectAsStateWithLifecycle(emptyList())
     var text by rememberSaveable { mutableStateOf(app.sharedText.orEmpty()) }
-    LaunchedEffect(Unit) { if (app.sharedText != null) { model.read(text); app.sharedText = null } }
+    // Un texte partagé, ou retrouvé après l'arrêt de l'app.
+    LaunchedEffect(Unit) { if (text.isNotBlank() && model.candidates == null) model.read(text); app.sharedText = null }
     val instructions = aiInstructions(tags) + "\n" + stringResource(R.string.ai_ask_many)
     val copied = stringResource(R.string.ai_copied)
     val candidates = model.candidates
@@ -102,7 +103,7 @@ fun ImportScreen(app: PopoteApp, onBack: () -> Unit) {
     ) {
         PopoteText(stringResource(R.string.import_help), color = PopoteTheme.colors.mute)
         PopoteButton(stringResource(R.string.ai_copy), { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Popote", instructions))); haptics.tick(); messages.show(copied) } }, kind = ButtonKind.SOFT)
-        Field(text, { text = it; if (it.isNotBlank()) model.read(it) }, stringResource(R.string.import_field), Modifier.fillMaxWidth(), stringResource(R.string.import_field_hint), minLines = if (candidates.isNullOrEmpty()) 6 else 2)
+        Field(text, { text = it; if (it.isNotBlank()) model.read(it) }, stringResource(R.string.import_field), Modifier.fillMaxWidth(), stringResource(R.string.import_field_hint), minLines = if (candidates.isNullOrEmpty()) 6 else 2, maxLines = if (candidates.isNullOrEmpty()) Int.MAX_VALUE else 4)
         if (candidates != null && candidates.isEmpty() && text.isNotBlank()) PopoteText(stringResource(R.string.import_nothing), color = PopoteTheme.colors.danger)
         candidates?.forEachIndexed { i, candidate -> CandidateCard(candidate) { haptics.tick(); model.toggle(i) } }
     }
