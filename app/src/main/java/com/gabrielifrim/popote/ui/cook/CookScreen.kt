@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -165,16 +166,20 @@ fun CookScreen(app: PopoteApp, id: Long, servings: Int, startStep: Int, onExit: 
 
     Box(Modifier.fillMaxSize().background(PopoteTheme.colors.background).onGloballyPositioned { origin = it.boundsInRoot().topLeft }) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Téléphone couché contre un pot : la cocotte et le titre à gauche, l'étape et ses quantités à droite, sur toute la hauteur.
+            val wide = LocalWindowInfo.current.containerSize.let { it.width > it.height }
+            if (!wide) Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 PopoteText(state.title, Modifier.weight(1f), PopoteTheme.type.strong, PopoteTheme.colors.mute, maxLines = 2)
                 IconAction(Glyph.CLOSE, stringResource(R.string.cook_exit), onExit)
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), Arrangement.spacedBy(14.dp)) {
-                val progress = stringResource(R.string.cook_progress, step + 1, state.steps.size)
-                Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+            val pot = @Composable { place: Modifier ->
+                Column(place, Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
                     Pot(contents, Modifier.width(190.dp).height(150.dp).onGloballyPositioned { potCenter = it.boundsInRoot().center })
-                    PopoteText(progress, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, PopoteTheme.type.small, PopoteTheme.colors.mute)
+                    if (wide) PopoteText(state.title, Modifier.width(190.dp), PopoteTheme.type.strong, PopoteTheme.colors.mute, align = TextAlign.Center, maxLines = 2)
+                    PopoteText(stringResource(R.string.cook_progress, step + 1, state.steps.size), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, PopoteTheme.type.small, PopoteTheme.colors.mute)
                 }
+            }
+            val details = @Composable {
                 StepText(current, start)
                 if (current.ingredients.isNotEmpty()) Ingredients(current.ingredients, falling, pour = { pour.value }, potCenter, bowls)
                 if (step == 0 && state.uncited.isNotEmpty()) {
@@ -183,6 +188,18 @@ fun CookScreen(app: PopoteApp, id: Long, servings: Int, startStep: Int, onExit: 
                     Ingredients(state.uncited.map { StepIngredient(it, shared = false) }, emptyList(), pour = { 0f }, potCenter, bowls)
                 }
                 TextButton(stringResource(R.string.timer_other)) { custom = true }
+            }
+            if (wide) {
+                Row(Modifier.weight(1f).padding(start = 20.dp, end = 8.dp, top = 4.dp), Arrangement.spacedBy(16.dp)) {
+                    pot(Modifier.verticalScroll(rememberScrollState()))
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) { details() }
+                    IconAction(Glyph.CLOSE, stringResource(R.string.cook_exit), onExit)
+                }
+            } else {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), Arrangement.spacedBy(14.dp)) {
+                    pot(Modifier.fillMaxWidth())
+                    details()
+                }
             }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {
                 for (timer in timers.sortedBy { it.endsAt }) TimerRow(timer, { model.addMinute(timer) }, { model.stop(timer) })

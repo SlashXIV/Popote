@@ -13,7 +13,7 @@ semaine, les courses et les réglages. L'ancienne base reste intacte sur le tél
 
 ### Added
 - Couverture dessinée d'après les ingrédients pour toute recette sans photo.
-- Cuisson : quantités de l'étape, durées du texte à toucher, bols versés dans la cocotte.
+- Cuisson : quantités de l'étape, durées du texte à toucher, bols versés dans la cocotte ; lisible téléphone couché.
 - Plusieurs minuteurs, qui sonnent app fermée et survivent à un redémarrage.
 - « À table à… » : un ou plusieurs plats prêts à l'heure, avec un rappel à chaque étape.
 - Import d'une recette depuis un lien partagé (données schema.org).
