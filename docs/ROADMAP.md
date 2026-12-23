@@ -18,17 +18,16 @@
 J2 à J7 sortent ensemble en **2.0.0** : rien n'a été publié entre-temps.
 
 ## Reprise (prochaine session)
-Mesuré sur émulateur, version Release : démarrage à froid 0,65 à 0,7 s, 90 Mo, APK 2,6 Mo (1.5 : 1,75 s et 360 Mo sur
-téléphone, APK 71 Mo).
+**2.0.0 installée sur le téléphone le 23/12/2026** par-dessus la 1.5.1 : 5 recettes, 2 photos et réglages repris, sauvegarde
+faite juste avant. Mesuré dessus, version Release : démarrage à froid 0,16 s, 1 image en retard sur 1 112 au défilement,
+286 Mo après défilement, APK 2,6 Mo (1.5 : 1,75 s, 360 Mo, 71 Mo).
 
 **Rien n'est poussé ni publié.** Les deux APK signés et leurs notes sont dans `.claude/outils/release-1.5.1/` et
 `.claude/outils/release-2.0.0/` (hors dépôt). Dans l'ordre, avec l'accord de l'auteur :
 1. `main` avance jusqu'à `correctif/1.5.1`, étiquette `v1.5.1`, push, Release.
-2. Sur le téléphone : installer la 1.5.1, **faire une sauvegarde**, puis installer la 2.0.0. Pas de retour en arrière ensuite.
-3. Une fois la 2.0.0 essayée : dater le CHANGELOG, fusionner `refonte/compose` dans `main`, étiquette `v2.0.0`, push, Release.
+2. Une fois la 2.0.0 essayée en cuisine : dater le CHANGELOG, fusionner `refonte/compose` dans `main`, étiquette `v2.0.0`, push, Release.
 
-À vérifier sur le téléphone : fluidité de l'accueil et du versement (l'émulateur, sans carte graphique, ne permet pas d'en juger), sonnerie écran verrouillé, TalkBack à l'oreille,
-mémoire et démarrage.
+À vérifier sur le téléphone : versement en cuisine, sonnerie écran verrouillé, TalkBack à l'oreille.
 
 ## Journal des décisions
 | Décision | Raison |
