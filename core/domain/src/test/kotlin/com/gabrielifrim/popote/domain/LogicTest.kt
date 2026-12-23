@@ -87,6 +87,25 @@ class LogicTest {
     }
 
     @Test
+    fun courses_les_plats_d_un_article_se_retrouvent() {
+        fun recipe(title: String) = Recipe(title, 2, null, null, emptyList(), emptyList(), emptyList(), null)
+        val curry = recipe("Curry"); val rice = recipe("Riz"); val riceAndPeas = recipe("Riz, pois et thym")
+        val all = listOf(curry, rice, riceAndPeas)
+        assertThat(ShoppingList.dishes("Riz, pois et thym, Curry, Riz", all)).containsExactly("Riz, pois et thym" to riceAndPeas, "Curry" to curry, "Riz" to rice).inOrder()
+        assertThat(ShoppingList.dishes("Curry vert, Riz", all)).containsExactly("Curry vert" to null, "Riz" to rice).inOrder() // renommé depuis
+        assertThat(ShoppingList.dishes("", all)).isEmpty()
+    }
+
+    @Test
+    fun courses_un_plat_en_un_mot() {
+        val cases = mapOf(
+            "Curry de pois chiches" to "Curry", "Velouté d’asperges" to "Velouté", "Quiche lorraine" to "Quiche lorraine", "Poulet rôti au citron" to "Poulet rôti",
+            "Pâtes à la carbonara" to "Pâtes", "Dessert" to "Dessert", "À la bonne soupe" to "À la bonne soupe",
+        )
+        for ((title, short) in cases) assertWithMessage(title).that(ShoppingList.shortTitle(title)).isEqualTo(short)
+    }
+
+    @Test
     fun cuisiner_avec_la_plus_complete_d_abord() {
         fun recipe(title: String, vararg names: String) = Recipe(title, 2, null, null, emptyList(), names.map { IngredientLine(it, 1.0, null, "Divers") }, emptyList(), null)
         val all = listOf(recipe("Curry", "Tomates", "Riz", "Coco"), recipe("Salade", "Tomates"), recipe("Pain", "Farine"))

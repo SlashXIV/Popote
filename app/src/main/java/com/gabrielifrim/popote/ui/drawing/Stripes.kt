@@ -1,10 +1,18 @@
 package com.gabrielifrim.popote.ui.drawing
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -18,12 +26,17 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gabrielifrim.popote.domain.IngredientLine
+import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
+import com.gabrielifrim.popote.ui.motion.Motion
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -100,6 +113,39 @@ fun Band(stripes: List<Stripe>, modifier: Modifier = Modifier, mirror: Boolean =
     val weave = remember(density) { Weave(density, .10f) }
     val spans = remember(stripes, mirror) { spans(stripes, mirror) }
     Spacer(modifier.drawBehind { band(spans, linen, weave) })
+}
+
+/** Un fil, ou un pan : nu tant que rien n'est fait, puis tissé de ses rayures. */
+@Immutable
+data class Thread(val key: Any, val stripes: List<Stripe>, val woven: Boolean)
+
+/**
+ * Les fils d'une liste, côte à côte : chacun garde sa place et se tisse à son tour. Une longue liste passe sur plusieurs rangs,
+ * quatre au plus, et devient un petit torchon. Décoratif : l'écran dit aussi ce qu'il reste.
+ */
+@Composable
+fun Threads(threads: List<Thread>, modifier: Modifier = Modifier) {
+    val colors = PopoteTheme.colors
+    val density = LocalDensity.current
+    val weave = remember(density) { Weave(density, .10f) }
+    val decorative = LocalMotionLevel.current.decorative
+    val rows = ((threads.size + 15) / 16).coerceIn(1, 4)
+    val perRow = ((threads.size + rows - 1) / rows).coerceAtLeast(1)
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+        for (row in threads.chunked(perRow)) Row(Modifier.fillMaxWidth().height(if (rows == 1) 18.dp else 11.dp), Arrangement.spacedBy(4.dp)) {
+            for (thread in row) key(thread.key) {
+                val done = animateFloatAsState(if (thread.woven) 1f else 0f, if (decorative) tween(Motion.ENTER_MS, easing = Motion.Enter) else snap(), label = "fil")
+                val spans = remember(thread.stripes) { spans(thread.stripes, mirror = true) }
+                Spacer(Modifier.weight(1f).fillMaxHeight().drawBehind {
+                    val line = min(1.5.dp.toPx(), size.width * .25f)
+                    if (done.value < 1f) drawRect(colors.edge, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), style = Stroke(line))
+                    // Le contour devient du lin : un fil aubergine se détache ainsi de la zone, qui a sa couleur.
+                    if (done.value > 0f) clipRect(right = size.width * done.value) { drawRect(colors.linen); inset(0f, line) { band(spans, colors.linen, weave) } }
+                })
+            }
+            repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) } // le dernier rang s'aligne sur les autres
+        }
+    }
 }
 
 /** L'ourlet : la bande sur toute la largeur. */

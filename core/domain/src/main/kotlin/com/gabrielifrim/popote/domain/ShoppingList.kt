@@ -31,6 +31,26 @@ object ShoppingList {
         return family == needFamily && need * needFactor <= have * factor + 1e-6
     }
 
+    /**
+     * Les plats d'un article, retrouvés dans ses origines écrites (« Curry, Riz, pois et thym »). Un titre peut contenir une
+     * virgule : le plus long gagne. Un plat renommé depuis garde le nom écrit, sans recette.
+     */
+    fun dishes(origins: String, recipes: List<Recipe>): List<Pair<String, Recipe?>> = buildList {
+        val longestFirst = recipes.sortedByDescending { it.title.length }
+        var rest = origins
+        while (rest.isNotEmpty()) {
+            val recipe = longestFirst.firstOrNull { rest == it.title || rest.startsWith("${it.title}, ") }
+            val title = recipe?.title ?: rest.substringBefore(", ")
+            add(title to recipe)
+            rest = rest.removePrefix(title).removePrefix(", ")
+        }
+    }
+
+    private val linkWord = Regex(""" (?:(?:de|du|des|à|au|aux|en|et|avec|sans|sur|façon|pour) |d['’])""", RegexOption.IGNORE_CASE)
+
+    /** « Curry de pois chiches » se reconnaît à « Curry » dans une liste serrée. */
+    fun shortTitle(title: String): String = title.split(linkWord, 2).first()
+
     private fun sum(group: List<ShoppingNeed>): Pair<Double, String?> {
         val (family, _) = families[group.first().unit] ?: return group.sumOf { it.quantity } to group.first().unit
         val total = group.sumOf { it.quantity * families.getValue(it.unit!!).second }

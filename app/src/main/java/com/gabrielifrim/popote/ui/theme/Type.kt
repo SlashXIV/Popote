@@ -49,6 +49,8 @@ data class PopoteType(
     val data: TextStyle = data(19),
     /** Une quantité : on la cherche avant le nom. */
     val figure: TextStyle = data(23, FontWeight.Bold),
-    /** Un temps qui passe, un jour de la semaine. */
+    /** Un temps qui passe, un jour de la semaine où l'on cuisine. */
     val clock: TextStyle = data(42, FontWeight.Bold).copy(letterSpacing = (-.03).em), // à cette taille, la chasse fixe s'écarte
+    /** Aujourd'hui, dans la semaine : le seul jour en grand. */
+    val today: TextStyle = data(56, FontWeight.Bold).copy(letterSpacing = (-.03).em),
 )

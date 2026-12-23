@@ -20,10 +20,15 @@ sur un torchon, et **le torchon est la page**.
 |---|---|
 | Accueil, fiche | l'ourlet sous la couverture ; le torchon dessiné dans la couverture porte les mêmes |
 | Bols (fiche, cuisson, servi, Cuisiner avec) | les lisières du torchon sur lequel ils sont posés |
-| Semaine | un jour prévu est tissé, un jour libre reste nu |
+| Semaine | un jour prévu est tissé, un jour libre reste nu ; deux plats le même jour se partagent la bande |
 | Cuisiner, courses | un pan par étape, un fil par article : ils se tissent à mesure |
 | À table | le ruban d'une cuisson qui tourne toute seule |
 | Formulaire, imports, réglages | rien : le lin, l'ourlet neutre et les lettres suffisent |
+
+**Les fils** (`Threads`) gardent chacun leur place, dans l'ordre du magasin. Au-delà de seize ils passent sur deux rangs, quatre
+au plus : trop étroits, ils ressemblaient à des caractères manquants.
+
+**La semaine** montre d'abord ses sept jours : la couverture d'aujourd'hui prend la place qui reste, et s'efface sous 56 dp.
 
 Une rayure n'est jamais la seule information : le nom est toujours écrit à côté.
 
@@ -49,5 +54,6 @@ animations.
 
 ## Accessibilité
 - Une phrase par élément (« 200 grammes, farine »), titres de section, cibles d'au moins 48 dp.
-- Au-delà de 140 % de police, les bols de la fiche et la frise « À table » passent en liste.
+- Au-delà de 140 % de police, les bols de la fiche et la frise « À table » passent en liste, et les courses n'écrivent plus que
+  le nom des plats.
 - Le minuteur s'annonce à la fin, jamais chaque seconde. L'ordre des rayons se règle avec des flèches.
