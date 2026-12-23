@@ -53,8 +53,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.gabrielifrim.popote.R
+import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.browse
+import com.gabrielifrim.popote.ui.drawing.Band
 import com.gabrielifrim.popote.ui.drawing.Hem
 import com.gabrielifrim.popote.ui.drawing.PlainHem
 import com.gabrielifrim.popote.ui.drawing.rememberStripes
@@ -113,13 +115,25 @@ fun StatusBarIcons(light: Boolean) {
     LaunchedEffect(light, night) { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !light }
 }
 
-/** Un écran poussé : son titre sur la zone, l'ourlet, le contenu qui défile, et l'action principale épinglée en bas. */
+/**
+ * Un écran poussé : son titre sur la zone, l'ourlet, le contenu qui défile, et l'action principale épinglée en bas.
+ * [below] se lit avec le titre, sur la zone ; [hem] : l'ourlet des plats, quand l'écran en montre.
+ */
 @Composable
-fun PushedScreen(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}, bottom: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun PushedScreen(
+    title: String,
+    onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    bottom: (@Composable () -> Unit)? = null,
+    detail: String? = null,
+    below: @Composable ColumnScope.() -> Unit = {},
+    hem: @Composable () -> Unit = { PlainHem() },
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val colors = PopoteTheme.colors
     Column(Modifier.fillMaxSize().background(colors.background)) {
-        ZoneHeader(title, onBack = onBack, actions = actions)
-        PlainHem()
+        ZoneHeader(title, detail = detail, onBack = onBack, actions = actions, below = below)
+        hem()
         Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp), content = content)
         Box(Modifier.fillMaxWidth().messageFloor().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))) {
             if (bottom != null) Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) { bottom() }
@@ -141,6 +155,13 @@ fun RecipeRow(recipe: Recipe, detail: String, modifier: Modifier = Modifier, onC
         }
         Hem(rememberStripes(recipe.ingredients), 9.dp)
     }
+}
+
+/** Un plat cité dans une ligne serrée : ses rayures, puis ce qu'on en dit. En grande police, toute la place va au texte. */
+@Composable
+fun DishTag(text: String, ingredients: List<IngredientLine>?, color: Color = PopoteTheme.colors.mute) = Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    if (ingredients != null && LocalDensity.current.fontScale <= 1.4f) Band(rememberStripes(ingredients), Modifier.size(34.dp, 9.dp), mirror = false)
+    PopoteText(text, style = PopoteTheme.type.small, color = color)
 }
 
 /** Choisir une recette dans une feuille, avec une recherche dès qu'il y en a beaucoup. */

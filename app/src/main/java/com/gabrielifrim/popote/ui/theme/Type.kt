@@ -1,12 +1,15 @@
 package com.gabrielifrim.popote.ui.theme
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -24,6 +27,10 @@ private fun poster(size: Int, line: TextUnit = .94.em) = TextStyle(
 )
 
 private fun data(size: Int, weight: FontWeight = FontWeight.SemiBold) = TextStyle(fontFamily = Data, fontWeight = weight, fontSize = size.sp, lineHeight = 1.15.em, fontFeatureSettings = TABULAR)
+
+/** Un chiffre géant : l'étape, l'heure du repas. Il se lit déjà de loin et ne suit pas la police du système, qui le ferait déborder. */
+@Composable
+fun numeral(size: Dp): TextStyle = PopoteTheme.type.counter.copy(fontSize = with(LocalDensity.current) { size.toSp() })
 
 /** Styles nommés par usage, pas par taille. */
 @Immutable

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,6 +62,7 @@ import com.gabrielifrim.popote.domain.QuantityFormat
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.ShoppingList
 import com.gabrielifrim.popote.domain.frenchOrder
+import com.gabrielifrim.popote.ui.component.DishTag
 import com.gabrielifrim.popote.ui.component.EmptyBowl
 import com.gabrielifrim.popote.ui.component.Field
 import com.gabrielifrim.popote.ui.component.Glyph
@@ -74,13 +73,11 @@ import com.gabrielifrim.popote.ui.component.RecipePicker
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.component.TabScreen
 import com.gabrielifrim.popote.ui.component.ZoneHeader
-import com.gabrielifrim.popote.ui.drawing.Band
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.drawing.Looks
 import com.gabrielifrim.popote.ui.drawing.PlainHem
 import com.gabrielifrim.popote.ui.drawing.Thread
 import com.gabrielifrim.popote.ui.drawing.Threads
-import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.drawing.stripeOf
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
@@ -114,13 +111,10 @@ class ShoppingViewModel(private val app: PopoteApp) : ViewModel() {
     val state = combine(app.shopping.items, app.shopping.dishes, app.recipes.recipes, app.settings.settings) { items, dishes, recipes, settings ->
         val rank = settings.aisles.withIndex().associate { it.value to it.index }
         val listed = dishes.mapTo(HashSet()) { it.recipeId }.let { ids -> recipes.filter { it.id in ids } }
-        val short = listed.groupingBy { ShoppingList.shortTitle(it.title) }.eachCount()
+        val names = ShoppingList.shortTitles(listed.map { it.title })
         ShoppingState(
             items = items.sortedWith(compareBy<ShoppingItemEntity> { rank[it.aisle] ?: Int.MAX_VALUE }.thenBy(frenchOrder) { it.aisle }.then(byName)),
-            // Deux tartes dans la liste : « Tarte » ne dirait pas laquelle.
-            origins = items.map { it.origins }.distinct().associateWith { written ->
-                ShoppingList.dishes(written, listed).map { (title, recipe) -> (ShoppingList.shortTitle(title).takeIf { recipe != null && short[it] == 1 } ?: title) to recipe }
-            },
+            origins = items.map { it.origins }.distinct().associateWith { written -> ShoppingList.dishes(written, listed).map { (title, recipe) -> (names[title] ?: title) to recipe } },
             picked = dishes.filter { it.mealId == null }.mapTo(HashSet()) { it.recipeId },
             recipes = recipes,
         )
@@ -217,7 +211,6 @@ private fun AisleTitle(text: String, color: Color, modifier: Modifier) = Row(mod
 private fun ItemRow(item: ShoppingItemEntity, dishes: List<Dish>, modifier: Modifier, onTake: (Boolean) -> Unit) {
     val colors = PopoteTheme.colors
     val fill = animateFloatAsState(if (item.checked) 1f else 0f, if (LocalMotionLevel.current.decorative) tween(Motion.ENTER_MS, easing = Motion.Release) else snap(), label = "pris")
-    val large = LocalDensity.current.fontScale > 1.4f // en grande police, toute la place va au nom du plat
     val spoken = listOf(QuantityFormat.spokenLabel(item.quantity, item.unit), item.name, item.origins).filter { it.isNotEmpty() }.joinToString(", ")
     Row(
         modifier.fillMaxWidth().background(colors.background).heightIn(min = 58.dp).toggleable(item.checked, role = Role.Checkbox, onValueChange = onTake).semantics(mergeDescendants = true) { contentDescription = spoken }.padding(vertical = 4.dp),
@@ -227,10 +220,7 @@ private fun ItemRow(item: ShoppingItemEntity, dishes: List<Dish>, modifier: Modi
         Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(2.dp)) {
             PopoteText(item.name, style = PopoteTheme.type.strong.copy(textDecoration = if (item.checked) TextDecoration.LineThrough else null), color = if (item.checked) colors.mute else colors.ink)
             if (dishes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((name, recipe) in dishes) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (recipe != null && !large) Band(rememberStripes(recipe.ingredients), Modifier.size(34.dp, 9.dp), mirror = false)
-                    PopoteText(name, style = PopoteTheme.type.small, color = colors.mute)
-                }
+                for ((name, recipe) in dishes) DishTag(name, recipe?.ingredients)
             }
         }
         PopoteText(QuantityFormat.label(item.quantity, item.unit), Modifier.clearAndSetSemantics { }, PopoteTheme.type.figure, if (item.checked) colors.mute else colors.ink)

@@ -115,9 +115,9 @@ fun Band(stripes: List<Stripe>, modifier: Modifier = Modifier, mirror: Boolean =
     Spacer(modifier.drawBehind { band(spans, linen, weave) })
 }
 
-/** Un fil, ou un pan : nu tant que rien n'est fait, puis tissé de ses rayures. */
+/** Un fil, ou un pan : nu tant que rien n'est fait, puis tissé de ses rayures. [here] : c'est celui en cours. */
 @Immutable
-data class Thread(val key: Any, val stripes: List<Stripe>, val woven: Boolean)
+data class Thread(val key: Any, val stripes: List<Stripe>, val woven: Boolean, val here: Boolean = false)
 
 /**
  * Les fils d'une liste, côte à côte : chacun garde sa place et se tisse à son tour. Une longue liste passe sur plusieurs rangs,
@@ -137,8 +137,8 @@ fun Threads(threads: List<Thread>, modifier: Modifier = Modifier) {
                 val done = animateFloatAsState(if (thread.woven) 1f else 0f, if (decorative) tween(Motion.ENTER_MS, easing = Motion.Enter) else snap(), label = "fil")
                 val spans = remember(thread.stripes) { spans(thread.stripes, mirror = true) }
                 Spacer(Modifier.weight(1f).fillMaxHeight().drawBehind {
-                    val line = min(1.5.dp.toPx(), size.width * .25f)
-                    if (done.value < 1f) drawRect(colors.edge, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), style = Stroke(line))
+                    val line = min((if (thread.here) 2.5.dp else 1.5.dp).toPx(), size.width * .25f)
+                    if (done.value < 1f) drawRect(if (thread.here) colors.ink else colors.edge, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), style = Stroke(line))
                     // Le contour devient du lin : un fil aubergine se détache ainsi de la zone, qui a sa couleur.
                     if (done.value > 0f) clipRect(right = size.width * done.value) { drawRect(colors.linen); inset(0f, line) { band(spans, colors.linen, weave) } }
                 })
@@ -151,6 +151,12 @@ fun Threads(threads: List<Thread>, modifier: Modifier = Modifier) {
 /** L'ourlet : la bande sur toute la largeur. */
 @Composable
 fun Hem(stripes: List<Stripe>, height: Dp, modifier: Modifier = Modifier) = Band(stripes, modifier.fillMaxWidth().height(height))
+
+/** Plusieurs plats se partagent l'ourlet : chacun garde ses rayures entières. */
+@Composable
+fun SharedHem(dishes: List<List<IngredientLine>>, height: Dp) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(3.dp)) {
+    for (ingredients in dishes) Band(rememberStripes(ingredients), Modifier.weight(1f).height(height))
+}
 
 /** L'ourlet neutre des écrans sans recette : un fil safran entre deux fils de lin. */
 @Composable

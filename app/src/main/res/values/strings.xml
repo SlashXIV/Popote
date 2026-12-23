@@ -261,6 +261,7 @@
     <!-- Cuisson -->
     <string name="cook_exit">Quitter la cuisson</string>
     <string name="cook_progress">Étape %1$d sur %2$d</string>
+    <string name="cook_of">sur %1$d</string>
     <string name="cook_next">Étape suivante</string>
     <string name="cook_previous">Étape précédente</string>
     <string name="cook_serve">À table</string>
@@ -342,6 +343,7 @@
         <item quantity="one">Cuisinée %1$d fois</item>
         <item quantity="other">Cuisinée %1$d fois</item>
     </plurals>
+    <string name="journal_word">fois</string>
     <string name="journal_since">depuis %1$s</string>
     <string name="journal_last">La dernière fois le %1$s</string>
     <string name="journal_last_note">Le %1$s\u00A0: %2$s</string>

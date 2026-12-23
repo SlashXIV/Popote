@@ -74,6 +74,7 @@ import com.gabrielifrim.popote.ui.component.Sheet
 import com.gabrielifrim.popote.ui.component.StatusBarIcons
 import com.gabrielifrim.popote.ui.component.coverHeight
 import com.gabrielifrim.popote.ui.component.messageFloor
+import com.gabrielifrim.popote.ui.component.spokenAs
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.drawing.Hem
 import com.gabrielifrim.popote.ui.drawing.SELVEDGE
@@ -278,10 +279,6 @@ private fun MiseEnPlace(ingredients: List<IngredientLine>, stripes: List<Stripe>
 }
 
 private const val COLUMNS = 3
-
-/** « 200 grammes, farine » : une phrase par ingrédient. */
-private fun Modifier.spokenAs(line: IngredientLine, quantity: Double) =
-    clearAndSetSemantics { contentDescription = listOf(QuantityFormat.spokenLabel(quantity, line.unit), line.name).filter { it.isNotEmpty() }.joinToString(", ") }
 
 @Composable
 private fun Quantity(quantity: Double, unit: String?) {

@@ -103,6 +103,8 @@ class LogicTest {
             "Pâtes à la carbonara" to "Pâtes", "Dessert" to "Dessert", "À la bonne soupe" to "À la bonne soupe",
         )
         for ((title, short) in cases) assertWithMessage(title).that(ShoppingList.shortTitle(title)).isEqualTo(short)
+        val names = ShoppingList.shortTitles(listOf("Tarte aux pommes", "Curry de pois chiches", "Tarte au citron"))
+        assertThat(names.values).containsExactly("Tarte aux pommes", "Curry", "Tarte au citron").inOrder() // deux tartes : le titre entier
     }
 
     @Test

@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -64,8 +63,8 @@ import com.gabrielifrim.popote.ui.component.Sheet
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.component.TabScreen
 import com.gabrielifrim.popote.ui.component.ZoneHeader
-import com.gabrielifrim.popote.ui.drawing.Band
-import com.gabrielifrim.popote.ui.drawing.rememberStripes
+import com.gabrielifrim.popote.ui.component.toBaseline
+import com.gabrielifrim.popote.ui.drawing.SharedHem
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.recipe.ServingsStepper
 import com.gabrielifrim.popote.ui.servingsLabel
@@ -202,12 +201,6 @@ private fun TodayCovers(meals: List<Meal>, onMeal: (Meal) -> Unit, modifier: Mod
     for (meal in meals) RecipePicture(meal.recipe, Modifier.weight(1f).fillMaxHeight().clipToBounds().clearAndSetSemantics { }.clickable { onMeal(meal) })
 }
 
-/** Un chiffre n'a pas de jambage : sa boîte s'arrête à la ligne de base, et le nom du jour se lit juste dessous. */
-private fun Modifier.toBaseline() = layout { measurable, constraints ->
-    val text = measurable.measure(constraints)
-    layout(text.width, text[LastBaseline]) { text.place(0, 0) }
-}
-
 /** Un jour prévu est tissé des rayures de ses plats, un jour libre reste en lin nu. Aujourd'hui est le seul en grand ; un jour passé s'efface. */
 @Composable
 private fun Day(date: LocalDate, today: LocalDate, meals: List<Meal>, onAdd: () -> Unit, onMeal: (Meal) -> Unit) {
@@ -241,5 +234,5 @@ private fun Day(date: LocalDate, today: LocalDate, meals: List<Meal>, onAdd: () 
         if (!free) IconAction(Glyph.PLUS, add, onAdd, tint = colors.mute)
     }
     if (free) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
-    else Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { for (meal in meals) Band(rememberStripes(meal.recipe.ingredients), Modifier.weight(1f).height(if (isToday) 22.dp else if (past) 6.dp else 9.dp)) }
+    else SharedHem(meals.map { it.recipe.ingredients }, if (isToday) 22.dp else if (past) 6.dp else 9.dp)
 }

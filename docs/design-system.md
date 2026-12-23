@@ -26,7 +26,8 @@ sur un torchon, et **le torchon est la page**.
 | Formulaire, imports, réglages | rien : le lin, l'ourlet neutre et les lettres suffisent |
 
 **Les fils** (`Threads`) gardent chacun leur place, dans l'ordre du magasin. Au-delà de seize ils passent sur deux rangs, quatre
-au plus : trop étroits, ils ressemblaient à des caractères manquants.
+au plus : trop étroits, ils ressemblaient à des caractères manquants. En cuisine, un pan se tisse de ce qu'on vient de verser ;
+une étape sans ingrédient ne laisse qu'un fil aubergine.
 
 **La semaine** montre d'abord ses sept jours : la couverture d'aujourd'hui prend la place qui reste, et s'efface sous 56 dp.
 
@@ -38,6 +39,8 @@ Une rayure n'est jamais la seule information : le nom est toujours écrit à cô
 - **Trois formes** : droit (zones, bandes, couvertures), 14 dp (boutons, champs, feuilles), rond (bols, boutons sur image).
 - **Trois polices** : Bricolage Grotesque resserrée pour ce qui se lit de loin, Inter pour ce qui se lit de près, Sofia Sans
   Condensed pour les heures, durées et quantités. Styles nommés par usage dans `Type.kt`.
+- **Chiffres géants** (`numeral`) : l'étape, l'heure du repas, le nombre de fois. Taille fixe, ils ne suivent pas la police du
+  système : déjà lisibles de loin, ils déborderaient.
 - En pesant, on cherche le chiffre : la quantité passe avant le nom.
 - Le bord d'un bol a la couleur du **rayon** : c'est une donnée. Pas de surtitre au-dessus d'un titre, pas de cartes, pas de
   blanc ni de noir purs, pas de fausse couture ni de tissu sous un texte.

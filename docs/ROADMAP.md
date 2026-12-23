@@ -50,9 +50,9 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 | R3 | fondations : couleurs, trois polices, trois formes (`Shapes.kt`), rayures et torchon (`Stripes.kt`), zone aubergine (`OnZone`, `ZoneHeader`), composants ; écrans raccordés, pas encore recomposés | fait le 23/12/2026, 10 tests dans `:app` dont 2 pour les rayures, 200 % et téléphone couché vus à l'écran |
 | R4 | accueil : plat du soir en affiche, recettes bord à bord, filtres en mots soulignés ; fiche : quantité avant le nom, bols sur le torchon du plat, barre pleine au défilement | fait le 23/12/2026 ; 200 %, téléphone couché et sans animations vus à l'écran ; défilement au moins aussi fluide qu'avant (émulateur) |
 | R5 | semaine : les sept jours d’un coup, aujourd’hui en grand, jours prévus tissés ; courses : un fil par article, le rayon à la couleur de ses bols, les plats à leurs rayures ; moment « article pris » | fait le 23/12/2026 ; 200 %, petit écran, téléphone couché, Sobre et sans animations vus à l’écran ; la liste ne saute plus quand on prend son premier article |
-| R6 | Cuisiner, À table, servi et carnet ; les couleurs de plat en dur (`DISH_DAY`, `DISH_NIGHT`) laissent la place aux rayures | |
+| R6 | Cuisiner : un pan par étape, le numéro lisible de loin, la cocotte en grand, le minuteur sur sa zone ; À table : l’heure en affiche, un ruban par cuisson aux rayures du plat (plus de couleurs en dur) ; servi et carnet ; moments « étape suivante » et « à table » | fait le 23/12/2026 ; 200 %, téléphone couché avec deux minuteurs et étape en cours vus à l’écran |
 | R7 | Écrire, imports, Cuisiner avec, Réglages, premier lancement | |
-| R8 | les moments restants (« article pris » est fait), transition entre écrans | |
+| R8 | transition entre écrans ; relire les six moments (« article pris », « étape suivante » et « à table » sont faits) | |
 | R9 | vitrine, puis sortie 2.0.0 avec l'accord de l'auteur | |
 
 Chaque jalon s'arrête sur des captures montrées à l'auteur.

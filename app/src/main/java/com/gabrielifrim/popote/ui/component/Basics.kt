@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -143,6 +145,24 @@ fun PopoteButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     ) {
         PopoteText(text, style = if (main) PopoteTheme.type.action else PopoteTheme.type.name, color = if (main) colors.onHighlight else colors.ink, align = TextAlign.Center)
     }
+}
+
+/** Une action discrète, écrite dans le fil de la page : elle ne dispute pas l'écran à l'action principale. */
+@Composable
+fun LinkAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    Box(modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), Alignment.CenterStart) { PopoteText(text, style = PopoteTheme.type.strong, color = PopoteTheme.colors.accent) }
+
+/** Un chiffre n'a pas de jambage : sa boîte s'arrête à la ligne de base, et ce qui suit se lit juste dessous. */
+fun Modifier.toBaseline() = layout { measurable, constraints ->
+    val text = measurable.measure(constraints)
+    layout(text.width, text[LastBaseline]) { text.place(0, 0) }
+}
+
+/** Un tissu va de bord à bord, malgré la marge de 20 dp de la page qui le porte. */
+fun Modifier.bleed() = layout { measurable, constraints ->
+    val margin = 20.dp.roundToPx()
+    val cloth = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + 2 * margin, maxWidth = constraints.maxWidth + 2 * margin))
+    layout(constraints.maxWidth, cloth.height) { cloth.place(-margin, 0) }
 }
 
 /** Une puce qu'on allume ou qu'on éteint : pleine quand elle est allumée. La cible fait 48 dp, le dessin 44. */

@@ -4,8 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.gabrielifrim.popote.domain.IngredientLine
+import com.gabrielifrim.popote.domain.QuantityFormat
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.drawing.Cover
@@ -27,3 +31,7 @@ fun Photo(name: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     AsyncImage(File(context.filesDir, name), contentDescription = null, modifier, contentScale = ContentScale.Crop)
 }
+
+/** « 200 grammes, farine » : une phrase par ingrédient. */
+fun Modifier.spokenAs(line: IngredientLine, quantity: Double) =
+    clearAndSetSemantics { contentDescription = listOf(QuantityFormat.spokenLabel(quantity, line.unit), line.name).filter { it.isNotEmpty() }.joinToString(", ") }

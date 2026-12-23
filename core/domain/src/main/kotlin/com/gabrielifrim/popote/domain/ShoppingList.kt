@@ -49,7 +49,13 @@ object ShoppingList {
     private val linkWord = Regex(""" (?:(?:de|du|des|à|au|aux|en|et|avec|sans|sur|façon|pour) |d['’])""", RegexOption.IGNORE_CASE)
 
     /** « Curry de pois chiches » se reconnaît à « Curry » dans une liste serrée. */
-    fun shortTitle(title: String): String = title.split(linkWord, 2).first()
+    internal fun shortTitle(title: String): String = title.split(linkWord, 2).first()
+
+    /** Le nom court de chaque plat. Deux tartes gardent leur titre entier : « Tarte » ne dirait pas laquelle. */
+    fun shortTitles(titles: List<String>): Map<String, String> {
+        val count = titles.distinct().groupingBy(::shortTitle).eachCount()
+        return titles.associateWith { title -> shortTitle(title).takeIf { count[it] == 1 } ?: title }
+    }
 
     private fun sum(group: List<ShoppingNeed>): Pair<Double, String?> {
         val (family, _) = families[group.first().unit] ?: return group.sumOf { it.quantity } to group.first().unit
