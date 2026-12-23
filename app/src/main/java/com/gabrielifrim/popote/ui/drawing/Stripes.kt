@@ -16,6 +16,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -189,3 +190,23 @@ fun Modifier.cloth(stripes: List<Stripe>): Modifier {
 
 /** Largeur d'une lisière : ce qui se pose sur le torchon garde cette marge. */
 val SELVEDGE = 38.dp
+
+/**
+ * Une page qu'un ourlet découvre en traversant l'écran, de droite à gauche. [shown] : la part découverte, lue au dessin ; à 1,
+ * l'ourlet est sorti et la page se dessine sans détour. Le lin tient lieu de page tant que ses données se lisent.
+ */
+@Composable
+fun Modifier.unveiled(shown: () -> Float): Modifier {
+    val colors = PopoteTheme.colors
+    val density = LocalDensity.current
+    val weave = remember(density) { Weave(density, .10f) }
+    val threads = remember(colors) { spans(listOf(Stripe(colors.day.zone, true), Stripe(colors.highlight, false), Stripe(colors.day.accent, true)), mirror = false) }
+    return drawWithContent {
+        val t = shown()
+        if (t >= 1f) return@drawWithContent drawContent()
+        val hem = 34.dp.toPx()
+        val x = size.width - (size.width + hem) * t
+        clipRect(left = (x + hem).coerceAtMost(size.width)) { drawRect(colors.background); this@drawWithContent.drawContent() }
+        inset(x, 0f, size.width - x - hem, 0f) { band(threads, colors.linen, weave) }
+    }
+}

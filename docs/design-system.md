@@ -57,7 +57,12 @@ Une rayure n'est jamais la seule information : le nom est toujours écrit à cô
 ## Six moments, et un passage
 Ouvrir une recette (la couverture et son ourlet volent), changer les portions (chiffres qui roulent, bols qui se remplissent),
 étape suivante (on verse, le pan se tisse), minuteur (déborde trois fois), à table (le torchon se déplie, l'assiette se pose),
-article pris (le fil se tisse, la ligne glisse vers « Pris »). Entre deux écrans, un ourlet traverse et découvre la page.
+article pris (le fil se tisse, la ligne glisse vers « Pris »).
+
+**Le passage** : entre deux écrans, un ourlet traverse de droite à gauche et découvre la page ; au retour il repart d'où il venait, et
+suit le doigt pendant le geste d'Android (`Modifier.unveiled`). Entre l'accueil et une fiche, c'est la couverture qui vole : pas
+d'ourlet. Celle des deux pages qui est dessous reste entière, jamais deux textes à demi effacés.
+
 Tous déclenchés par un geste, coupables d'un appui, remplacés par un fondu en Sobre, absents si Android supprime les
 animations.
 

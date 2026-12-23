@@ -14,7 +14,10 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -31,6 +34,12 @@ object Motion {
 
     const val ENTER_MS = 500
     const val TRANSITION_MS = 520
+
+    /** La fiche se pose sous la couverture en vol : elle est là avant que l'image n'arrive. */
+    const val UNDER_FLIGHT_MS = 260
+
+    /** L'ourlet qui traverse d'un écran à l'autre : on le voit passer, on ne l'attend pas. */
+    const val PASSAGE_MS = 420
 
     /** Durée unique de tout mouvement en ambiance sobre. */
     const val CALM_MS = 180
@@ -69,12 +78,15 @@ fun motionLevelOf(systemScale: Float, calm: Boolean): MotionLevel = when {
     else -> MotionLevel.FULL
 }
 
-/** Un bol qui se pose : il descend sur le plan de travail, en cascade. Une seule fois, à la première composition. */
+/** Un bol qui se pose : il descend sur le plan de travail, en cascade. Une seule fois : ni au retour sur l'écran, ni en tournant le téléphone. */
 fun Modifier.settleIn(index: Int = 0, baseDelayMs: Int = 0): Modifier = composed {
     val level = LocalMotionLevel.current
     if (!level.animates) return@composed this
-    val progress = remember { Animatable(0f) }
+    var settled by rememberSaveable { mutableStateOf(false) }
+    val progress = remember { Animatable(if (settled) 1f else 0f) }
     LaunchedEffect(Unit) {
+        if (settled) return@LaunchedEffect
+        settled = true
         delay((baseDelayMs + if (level.decorative) Motion.STAGGER_MS * index.coerceAtMost(Motion.MAX_STAGGERED) else 0).toLong())
         progress.animateTo(1f, tween(if (level.decorative) Motion.ENTER_MS else Motion.CALM_MS, easing = if (level.decorative) Motion.Release else Motion.Enter))
     }

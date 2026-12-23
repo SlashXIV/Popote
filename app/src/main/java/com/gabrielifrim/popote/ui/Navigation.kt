@@ -1,10 +1,15 @@
 package com.gabrielifrim.popote.ui
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,8 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -36,6 +44,7 @@ import com.gabrielifrim.popote.ui.component.Messages
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.cook.CookScreen
 import com.gabrielifrim.popote.ui.cookwith.CookWithScreen
+import com.gabrielifrim.popote.ui.drawing.unveiled
 import com.gabrielifrim.popote.ui.edit.EditScreen
 import com.gabrielifrim.popote.ui.home.HomeScreen
 import com.gabrielifrim.popote.ui.imports.ImportScreen
@@ -56,6 +65,27 @@ private val LocalShared = compositionLocalOf<SharedTransitionScope?> { null }
 private val LocalScreen = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
 private const val COOK = "cook/{id}/{servings}/{step}"
+private const val RECIPE = "recipe/{id}"
+
+/**
+ * Le passage en cours. NavHost en choisit le sens, chaque page le lit en se dessinant : à l'aller celle qui arrive est découverte,
+ * au retour celle qui part est recouverte, et l'ourlet repart d'où il venait.
+ */
+private class Passage {
+    var back = false
+    var hem = false
+}
+
+/** Une page de la navigation, et l'ourlet qui la découvre. */
+@Composable
+private fun AnimatedVisibilityScope.Page(passage: Passage, duration: Int, content: @Composable () -> Unit) {
+    val shown = transition.animateFloat({ tween(duration, easing = Motion.Transition) }, "passage") { if (it == EnterExitState.Visible) 1f else 0f }
+    CompositionLocalProvider(LocalScreen provides this) {
+        val hem = Modifier.unveiled { if (passage.hem && (transition.targetState == EnterExitState.Visible) != passage.back) shown.value else 1f }
+        // Le calque garde la page dessinée : l'ourlet traverse sans la refaire à chaque image.
+        Box(Modifier.fillMaxSize().then(hem).graphicsLayer()) { content() }
+    }
+}
 
 /** La couverture d'une recette, la même de la liste à la fiche : elle vole de l'une à l'autre. */
 @Composable
@@ -88,44 +118,58 @@ fun PopoteNavigation(app: PopoteApp, opened: MutableStateFlow<OpenCooking?>, sha
     val open by opened.collectAsStateWithLifecycle()
     val received by shared.collectAsStateWithLifecycle()
     val level = LocalMotionLevel.current
-    val fade = if (level.animates) (if (level.decorative) Motion.TRANSITION_MS else Motion.CALM_MS) else 0
+    val fade = if (level.animates) (if (level.decorative) Motion.UNDER_FLIGHT_MS else Motion.CALM_MS) else 0
+    val passage = remember { Passage() }
+    // De la liste à la fiche, c'est la couverture qui vole : un ourlet la couperait en route.
+    fun AnimatedContentTransitionScope<NavBackStackEntry>.hem(back: Boolean): Boolean {
+        passage.back = back
+        passage.hem = level.decorative && setOf(initialState.destination.route, targetState.destination.route) != setOf(Tab.RECIPES.route, RECIPE)
+        return passage.hem
+    }
+    // La page du dessus se découvre ou se fond ; celle du dessous attend, entière : jamais deux textes à demi effacés.
+    fun AnimatedContentTransitionScope<NavBackStackEntry>.arrive(back: Boolean) = if (hem(back) || back) EnterTransition.None else fadeIn(tween(fade))
+    fun AnimatedContentTransitionScope<NavBackStackEntry>.leave(back: Boolean) = if (hem(back) || !back) ExitTransition.None else fadeOut(tween(fade))
     val messages = remember { Messages(app.scope) }
     SharedTransitionLayout {
         val transitions = this
         Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalShared provides transitions, LocalMessages provides messages) {
-            NavHost(nav, startDestination = "home", enterTransition = { fadeIn(tween(fade)) }, exitTransition = { fadeOut(tween(fade)) }) {
+            NavHost(
+                nav, startDestination = Tab.RECIPES.route,
+                enterTransition = { arrive(back = false) }, exitTransition = { leave(back = false) }, popEnterTransition = { arrive(back = true) }, popExitTransition = { leave(back = true) },
+                // Le geste de retour d'Android : l'ourlet suit le doigt.
+                predictivePopEnterTransition = { arrive(back = true) }, predictivePopExitTransition = { leave(back = true) },
+            ) {
+                fun page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) =
+                    composable(route, arguments) { entry -> Page(passage, if (level.decorative) Motion.PASSAGE_MS else fade) { content(entry) } }
                 val recipe: (Long) -> Unit = { nav.navigate("recipe/$it") }
                 val back: () -> Unit = { nav.popBackStack() }
                 val cook: (Long, Int) -> Unit = { id, servings -> nav.navigate("cook/$id/$servings/0") }
                 // Les onglets ne s'empilent pas : retour depuis Semaine ou Courses mène aux recettes.
-                val tab: (Tab) -> Unit = { nav.navigate(it.route) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }
-                composable(Tab.RECIPES.route) {
-                    CompositionLocalProvider(LocalScreen provides this) { HomeScreen(app, tab, recipe, cook, open = { nav.navigate(it) }) }
-                }
-                composable(Tab.WEEK.route) { WeekScreen(app, tab, recipe) }
-                composable(Tab.SHOPPING.route) { ShoppingScreen(app, tab) }
-                composable("cookwith") { CompositionLocalProvider(LocalScreen provides this) { CookWithScreen(app, back, recipe) } }
-                composable("settings") { SettingsScreen(app, back, openImport = { nav.navigate("import") }) }
-                composable("import") { ImportScreen(app, back) }
-                composable("web?text={text}", listOf(navArgument("text") { defaultValue = "" })) { entry ->
+                val tab: (Tab) -> Unit = { nav.navigate(it.route) { popUpTo(Tab.RECIPES.route) { saveState = true }; launchSingleTop = true; restoreState = true } }
+                page(Tab.RECIPES.route) { HomeScreen(app, tab, recipe, cook, open = { nav.navigate(it) }) }
+                page(Tab.WEEK.route) { WeekScreen(app, tab, recipe) }
+                page(Tab.SHOPPING.route) { ShoppingScreen(app, tab) }
+                page("cookwith") { CookWithScreen(app, back, recipe) }
+                page("settings") { SettingsScreen(app, back, openImport = { nav.navigate("import") }) }
+                page("import") { ImportScreen(app, back) }
+                page("web?text={text}", listOf(navArgument("text") { defaultValue = "" })) { entry ->
                     WebImportScreen(app, entry.arguments?.getString("text").orEmpty(), back, onReview = { app.draft = it; nav.navigate("edit/0") { popUpTo(entry.destination.id) { inclusive = true } } }, onPaste = { nav.navigate("import") { popUpTo(entry.destination.id) { inclusive = true } } })
                 }
-                composable("served/{id}/{servings}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType })) { entry ->
+                page("served/{id}/{servings}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType })) { entry ->
                     ServedScreen(app, entry.arguments!!.getLong("id"), entry.arguments!!.getInt("servings"), back)
                 }
-                composable("journal/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> JournalScreen(app, entry.arguments!!.getLong("id"), back) }
-                composable("table/{id}/{servings}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType })) { entry ->
+                page("journal/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> JournalScreen(app, entry.arguments!!.getLong("id"), back) }
+                page("table/{id}/{servings}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType })) { entry ->
                     AtTableScreen(app, entry.arguments!!.getLong("id"), entry.arguments!!.getInt("servings"), back, cook = { id, servings, step -> nav.navigate("cook/$id/$servings/$step") })
                 }
-                composable("edit/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> EditScreen(app, entry.arguments!!.getLong("id"), back) }
-                composable(COOK, listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType }, navArgument("step") { type = NavType.IntType })) { entry ->
+                page("edit/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry -> EditScreen(app, entry.arguments!!.getLong("id"), back) }
+                page(COOK, listOf(navArgument("id") { type = NavType.LongType }, navArgument("servings") { type = NavType.IntType }, navArgument("step") { type = NavType.IntType })) { entry ->
                     val args = entry.arguments!!
                     CookScreen(app, args.getLong("id"), args.getInt("servings"), args.getInt("step"), onExit = back, onServed = { nav.navigate("served/${args.getLong("id")}/${args.getInt("servings")}") { popUpTo(entry.destination.id) { inclusive = true } } })
                 }
-                composable("recipe/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
-                    CompositionLocalProvider(LocalScreen provides this) { val id = entry.arguments!!.getLong("id")
-                        RecipeScreen(app, id, back, onEdit = { nav.navigate("edit/$id") }, onCook = { cook(id, it) }, onTable = { nav.navigate("table/$id/$it") }, onJournal = { nav.navigate("journal/$id") })
-                    }
+                page(RECIPE, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                    val id = entry.arguments!!.getLong("id")
+                    RecipeScreen(app, id, back, onEdit = { nav.navigate("edit/$id") }, onCook = { cook(id, it) }, onTable = { nav.navigate("table/$id/$it") }, onJournal = { nav.navigate("journal/$id") })
                 }
             }
             // Le graphe existe à partir d'ici : une notification de minuteur peut ouvrir son étape.

@@ -52,8 +52,8 @@ ingrédient, à sa couleur, et on les retrouve sur tous les écrans.
 | R5 | semaine : les sept jours d’un coup, aujourd’hui en grand, jours prévus tissés ; courses : un fil par article, le rayon à la couleur de ses bols, les plats à leurs rayures ; moment « article pris » | fait le 23/12/2026 ; 200 %, petit écran, téléphone couché, Sobre et sans animations vus à l’écran ; la liste ne saute plus quand on prend son premier article |
 | R6 | Cuisiner : un pan par étape, le numéro lisible de loin, la cocotte en grand, le minuteur sur sa zone ; À table : l’heure en affiche, un ruban par cuisson aux rayures du plat (plus de couleurs en dur) ; servi et carnet ; moments « étape suivante » et « à table » | fait le 23/12/2026 ; 200 %, téléphone couché avec deux minuteurs et étape en cours vus à l’écran |
 | R7 | Écrire : le titre en affiche, la couverture et ses rayures qui se complètent à chaque ingrédient ; imports : la recette lue déjà dessinée, l’erreur sur le champ, les recettes reconnues à cocher ; Cuisiner avec : chaque choix tisse sa rayure dans les lisières ; Réglages ; premier lancement et échec de reprise | fait le 23/12/2026 ; 200 %, téléphone couché, 320 dp, photo et vraie page Marmiton vus à l’écran |
-| R8 | transition entre écrans ; relire les six moments (« article pris », « étape suivante » et « à table » sont faits) | |
-| R9 | vitrine, puis sortie 2.0.0 avec l'accord de l'auteur | |
+| R8 | passage en ourlet entre les écrans, qui suit le doigt au geste de retour ; les six moments relus au ralenti : la fiche se pose sous la couverture en vol, les bols ne se posent qu’à l’ouverture | fait le 23/12/2026 ; geste annulé, Sobre et animations coupées vus à l’écran ; aussi fluide qu’avant (émulateur) |
+| R9 | vitrine (captures et README), `main` avancé sur `refonte/visuelle`, puis sortie 2.0.0 avec l'accord de l'auteur | |
 
 Chaque jalon s'arrête sur des captures montrées à l'auteur.
 
