@@ -42,6 +42,10 @@ fun PopoteTheme(night: Boolean, calm: Boolean, content: @Composable () -> Unit) 
     )
 }
 
+/** Dans une zone aubergine : tout ce qui s'y pose prend les couleurs de la zone. */
+@Composable
+fun OnZone(content: @Composable () -> Unit) = CompositionLocalProvider(LocalColors provides PopoteTheme.colors.onZone(), content = content)
+
 /** Retour de pression par défaut : un voile d'encre, sans ondulation (repris de Topo). */
 private object PressIndication : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = PressNode(interactionSource)

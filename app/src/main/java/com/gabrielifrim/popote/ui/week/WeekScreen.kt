@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -49,7 +48,6 @@ import com.gabrielifrim.popote.ui.component.ButtonKind
 import com.gabrielifrim.popote.ui.component.Glyph
 import com.gabrielifrim.popote.ui.component.IconAction
 import com.gabrielifrim.popote.ui.component.LocalMessages
-import com.gabrielifrim.popote.ui.component.PageHeader
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicker
@@ -57,6 +55,7 @@ import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.Sheet
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.component.TabScreen
+import com.gabrielifrim.popote.ui.component.ZoneHeader
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.recipe.ServingsStepper
 import com.gabrielifrim.popote.ui.servingsLabel
@@ -110,36 +109,39 @@ private val FULL_DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
 private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 
 @Composable
-fun WeekScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit) = TabScreen(Tab.WEEK, onTab) {
+fun WeekScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit) {
     val model = viewModel { WeekViewModel(app) }
     LifecycleResumeEffect(Unit) { model.refresh(); onPauseOrDispose { } }
-    val state = model.state.collectAsStateWithLifecycle().value ?: return@TabScreen
+    val week by model.state.collectAsStateWithLifecycle()
+    val messages = LocalMessages.current
+    val haptics = rememberHaptics()
+    val shop: (@Composable () -> Unit)? = if (week?.meals.isNullOrEmpty()) null else { {
+        val added = stringResource(R.string.week_shopped)
+        val see = stringResource(R.string.action_see)
+        PopoteButton(stringResource(R.string.week_shop), { haptics.confirm(); model.shop(); messages.show(added, see) { onTab(Tab.SHOPPING) } }, Modifier.fillMaxWidth())
+    } }
+    TabScreen(Tab.WEEK, onTab, shop) { week?.let { WeekContent(it, model, openRecipe) } }
+}
+
+@Composable
+private fun WeekContent(state: WeekState, model: WeekViewModel, openRecipe: (Long) -> Unit) {
     val messages = LocalMessages.current
     val haptics = rememberHaptics()
     var adding by remember { mutableStateOf<LocalDate?>(null) }
     var editing by remember { mutableStateOf<Long?>(null) }
 
-    Column(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp),
-    ) {
+    Column(Modifier.fillMaxSize()) {
         val sunday = state.monday.plusDays(6)
         val from = if (sunday.month == state.monday.month) state.monday.dayOfMonth.toString() else DAY_MONTH.format(state.monday)
-        PageHeader(stringResource(R.string.week_title), subtitle = stringResource(R.string.week_range, from, DAY_MONTH.format(sunday))) {
+        ZoneHeader(stringResource(R.string.week_title), detail = stringResource(R.string.week_range, from, DAY_MONTH.format(sunday)), actions = {
             IconAction(Glyph.BACK, stringResource(R.string.week_previous), { model.move(-1) })
             IconAction(Glyph.FORWARD, stringResource(R.string.week_next), { model.move(1) })
-        }
-        Spacer(Modifier.height(8.dp))
-        for (day in 0L..6L) {
+        })
+        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 12.dp)) { for (day in 0L..6L) {
             val date = state.monday.plusDays(day)
             Day(date, date == state.today, state.meals[date].orEmpty(), onAdd = { adding = date }, onMeal = { editing = it.entity.id })
             if (day < 6) Spacer(Modifier.fillMaxWidth().height(1.dp).background(PopoteTheme.colors.line))
-        }
-        if (state.meals.isNotEmpty()) {
-            val added = stringResource(R.string.week_shopped)
-            val see = stringResource(R.string.action_see)
-            PopoteButton(stringResource(R.string.week_shop), { haptics.confirm(); model.shop(); messages.show(added, see) { onTab(Tab.SHOPPING) } }, Modifier.fillMaxWidth().padding(top = 20.dp))
-        }
+        } }
     }
 
     adding?.let { date ->
@@ -164,22 +166,22 @@ private fun Day(date: LocalDate, today: Boolean, meals: List<Meal>, onAdd: () ->
     val spoken = FULL_DAY.format(date)
     Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         Column(Modifier.widthIn(min = 44.dp).clearAndSetSemantics { contentDescription = spoken; heading() }, horizontalAlignment = Alignment.CenterHorizontally) {
-            PopoteText(SHORT_DAY.format(date), style = PopoteTheme.type.small, color = if (today) colors.accent else colors.mute)
-            PopoteText(date.dayOfMonth.toString(), style = PopoteTheme.type.title, color = if (today) colors.accent else colors.ink)
+            PopoteText(SHORT_DAY.format(date), style = PopoteTheme.type.data, color = if (today) colors.accent else colors.mute)
+            PopoteText(date.dayOfMonth.toString(), style = PopoteTheme.type.clock, color = if (today) colors.accent else colors.ink)
         }
         Column(Modifier.weight(1f)) {
             for (meal in meals) {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { onMeal(meal) }.padding(vertical = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    RecipePicture(meal.recipe, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)))
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onMeal(meal) }.padding(vertical = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    RecipePicture(meal.recipe, Modifier.size(56.dp).clipToBounds())
                     Column(Modifier.weight(1f)) {
-                        PopoteText(meal.recipe.title, style = PopoteTheme.type.strong)
+                        PopoteText(meal.recipe.title, style = PopoteTheme.type.name)
                         PopoteText(servingsLabel(meal.entity.servings), style = PopoteTheme.type.small, color = colors.mute)
                     }
                 }
             }
             if (meals.isEmpty()) {
                 val label = stringResource(R.string.week_add_to, spoken)
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onAdd).clearAndSetSemantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onAdd).clearAndSetSemantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
                     PopoteText(stringResource(R.string.week_add), style = PopoteTheme.type.strong, color = colors.accent)
                 }
             }

@@ -32,13 +32,14 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,6 +67,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
+import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
@@ -101,7 +103,7 @@ fun Sheet(title: String, onDismiss: () -> Unit, actions: (@Composable ColumnScop
                     .heightIn(max = with(LocalDensity.current) { (screen * 0.9f).toDp() })
                     .onSizeChanged { height[0] = it.height.toFloat().coerceAtLeast(1f) }
                     .offset { IntOffset(0, offset.value.roundToInt()) }
-                    .background(colors.background, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(colors.surface, PopoteShapes.Sheet)
                     .semantics { paneTitle = title; dismiss { close(); true } }
                     .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                     .draggable(
@@ -111,7 +113,7 @@ fun Sheet(title: String, onDismiss: () -> Unit, actions: (@Composable ColumnScop
                         },
                     ),
             ) {
-                Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), Alignment.Center) { Spacer(Modifier.width(40.dp).height(4.dp).background(colors.line, RoundedCornerShape(2.dp))) }
+                Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), Alignment.Center) { Spacer(Modifier.width(44.dp).height(5.dp).background(colors.edge, CircleShape)) }
                 PopoteText(title, Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() }, PopoteTheme.type.title)
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp), Arrangement.spacedBy(12.dp)) { content(close) }
                 if (actions != null) Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 18.dp), Arrangement.spacedBy(8.dp)) { actions(close) }
@@ -128,6 +130,9 @@ class Messages(private val scope: kotlinx.coroutines.CoroutineScope) {
     internal var current by mutableStateOf<Message?>(null)
     private var job: Job? = null
 
+    /** Hauteur des boutons et des onglets de l'écran affiché : le message se pose au-dessus, jamais dessus. */
+    internal var floor by mutableIntStateOf(0)
+
     fun show(text: String, action: String? = null, onAction: () -> Unit = {}) {
         job?.cancel()
         current = Message(text, action, onAction)
@@ -140,6 +145,10 @@ class Messages(private val scope: kotlinx.coroutines.CoroutineScope) {
 
 val LocalMessages = staticCompositionLocalOf<Messages> { error("Messages absent") }
 
+/** Le bas de l'écran, que les messages ne doivent pas couvrir. */
+@Composable
+fun Modifier.messageFloor(): Modifier { val messages = LocalMessages.current; return onSizeChanged { messages.floor = it.height } }
+
 @Composable
 fun MessageHost(messages: Messages, modifier: Modifier = Modifier) {
     val colors = PopoteTheme.colors
@@ -147,17 +156,16 @@ fun MessageHost(messages: Messages, modifier: Modifier = Modifier) {
     val last = remember { mutableStateOf<Messages.Message?>(null) }
     messages.current?.let { last.value = it } // le texte reste pendant la sortie
     AnimatedVisibility(
-        messages.current != null, modifier.fillMaxWidth().padding(14.dp),
+        messages.current != null, modifier.offset { IntOffset(0, -messages.floor) }.fillMaxWidth().padding(14.dp),
         enter = if (animates) slideInVertically(tween(Motion.ENTER_MS, easing = Motion.Enter)) { it } + fadeIn() else fadeIn(tween(0)),
         exit = if (animates) slideOutVertically(tween(Motion.CALM_MS, easing = Motion.Transition)) { it } + fadeOut() else fadeOut(tween(0)),
     ) {
         val message = last.value ?: return@AnimatedVisibility
-        val shape = RoundedCornerShape(16.dp)
-        Row(Modifier.fillMaxWidth().clip(shape).background(colors.ink).padding(start = 18.dp, end = 6.dp).heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clip(PopoteShapes.Soft).background(colors.ink).padding(start = 18.dp, end = 6.dp).heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
             PopoteText(message.text, Modifier.weight(1f).padding(vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, PopoteTheme.type.strong, colors.background)
             if (message.action != null) {
-                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { messages.act() }.padding(horizontal = 14.dp), Alignment.Center) {
-                    PopoteText(message.action, style = PopoteTheme.type.action, color = if (colors.night) colors.onAccent else colors.highlight)
+                Box(Modifier.heightIn(min = 48.dp).clip(PopoteShapes.SoftInner).clickable(role = Role.Button) { messages.act() }.padding(horizontal = 14.dp), Alignment.Center) {
+                    PopoteText(message.action, style = PopoteTheme.type.name, color = if (colors.night) colors.zone else colors.highlight)
                 }
             }
         }

@@ -127,7 +127,7 @@ private fun restart(app: PopoteApp) {
 
 @Composable
 private fun Group(title: String, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    PopoteText(title, Modifier.padding(top = 4.dp).semantics { heading() }, PopoteTheme.type.section)
+    PopoteText(title, Modifier.padding(top = 4.dp).semantics { heading() }, PopoteTheme.type.title)
     content()
 }
 

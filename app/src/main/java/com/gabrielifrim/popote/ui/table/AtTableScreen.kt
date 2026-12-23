@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -34,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,6 +70,7 @@ import com.gabrielifrim.popote.ui.durationLabel
 import com.gabrielifrim.popote.ui.motion.RollingDigits
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.servingsLabel
+import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import java.time.Instant
 import java.time.LocalDateTime
@@ -175,10 +175,10 @@ private fun ServingTime(state: TableState, onShift: (Int) -> Unit) {
     val colors = PopoteTheme.colors
     val haptics = rememberHaptics()
     val late = state.serveAt < state.earliest && !state.following
-    Column(Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(24.dp)).padding(8.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             IconAction(Glyph.MINUS, stringResource(R.string.table_earlier), { haptics.tick(); onShift(-5) })
-            RollingDigits(clock(state.serveAt), PopoteTheme.type.counter.copy(fontSize = PopoteTheme.type.counter.fontSize * 1.35f, lineHeight = PopoteTheme.type.counter.lineHeight * 1.35f), color = colors.ink)
+            RollingDigits(clock(state.serveAt), PopoteTheme.type.counter.copy(fontSize = PopoteTheme.type.counter.fontSize * 1.8f), color = colors.ink)
             IconAction(Glyph.PLUS, stringResource(R.string.table_later), { haptics.tick(); onShift(5) })
         }
         val start = state.slots.minOfOrNull { it.start }
@@ -211,8 +211,8 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
                 val on = state.following && slot === current
                 val color = dishColors[slot.dish % dishColors.size]
                 Row(Modifier.fillMaxWidth().onSizeChanged { measured[i] = it.height }.heightIn(min = heights[i]).padding(bottom = 6.dp), Arrangement.spacedBy(10.dp)) {
-                    PopoteText(clock(slot.start * MINUTE), Modifier.widthIn(min = 44.dp).padding(top = 10.dp), PopoteTheme.type.quantity, if (on) colors.accent else colors.mute)
-                    val shape = RoundedCornerShape(14.dp)
+                    PopoteText(clock(slot.start * MINUTE), Modifier.widthIn(min = 44.dp).padding(top = 10.dp), PopoteTheme.type.data, if (on) colors.accent else colors.mute)
+                    val shape = PopoteShapes.Soft
                     Column(
                         Modifier.weight(1f).clip(shape).background(if (past) colors.background else colors.surface).border(if (on) 3.dp else 1.5.dp, if (on) colors.highlight else if (past || !slot.step.handsOn) colors.line else color, shape)
                             .clickable(role = Role.Button) { onOpen(slot) }.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -225,8 +225,8 @@ private fun Timeline(state: TableState, now: Long, current: Slot?, onOpen: (Slot
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                PopoteText(clock(state.serveAt), Modifier.widthIn(min = 44.dp), PopoteTheme.type.quantity, colors.accent)
-                PopoteText(stringResource(R.string.cook_serve), style = PopoteTheme.type.section, color = colors.accent)
+                PopoteText(clock(state.serveAt), Modifier.widthIn(min = 44.dp), PopoteTheme.type.data, colors.accent)
+                PopoteText(stringResource(R.string.cook_serve), style = PopoteTheme.type.title, color = colors.accent)
             }
         }
         if (LocalDensity.current.fontScale <= 1.4f && laneCount > 0) Lanes(rows, List(rows.size) { measured[it] ?: 0 }, alone, lanes, laneCount, dishColors, state)

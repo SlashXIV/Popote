@@ -21,9 +21,9 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,10 +44,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gabrielifrim.popote.PopoteApp
 import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.data.CookedEntity
@@ -65,8 +65,13 @@ import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.Sheet
+import com.gabrielifrim.popote.ui.component.StatusBarIcons
 import com.gabrielifrim.popote.ui.component.StatusBarVeil
 import com.gabrielifrim.popote.ui.drawing.Bowl
+import com.gabrielifrim.popote.ui.drawing.Hem
+import com.gabrielifrim.popote.ui.drawing.SELVEDGE
+import com.gabrielifrim.popote.ui.drawing.cloth
+import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.durationLabel
 import com.gabrielifrim.popote.ui.journal.dayLabel
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
@@ -115,6 +120,7 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
         Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(scroll)) {
             RecipePicture(recipe, Modifier.fillMaxWidth().height(260.dp).sharedCover(id))
+            Hem(rememberStripes(recipe.ingredients), 24.dp)
             Column(
                 Modifier.padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -136,12 +142,14 @@ fun RecipeScreen(app: PopoteApp, id: Long, onBack: () -> Unit, onEdit: () -> Uni
         }
         val pictureEnd = with(LocalDensity.current) { 200.dp.toPx() }
         StatusBarVeil { (scroll.value / pictureEnd * 4 - 3).coerceIn(0f, 1f) }
+        val onPicture by remember { derivedStateOf { scroll.value < pictureEnd * .9f } }
+        StatusBarIcons(light = onPicture || PopoteTheme.colors.night)
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.SpaceBetween) {
             IconAction(Glyph.BACK, stringResource(R.string.action_back), onBack, onPhoto = true)
             Row {
             IconAction(
                 Glyph.STAR, stringResource(if (recipe.favorite) R.string.action_unfavorite else R.string.action_favorite), model::toggleFavorite,
-                tint = PopoteTheme.colors.favorite, filled = recipe.favorite, onPhoto = true,
+                tint = PopoteTheme.colors.accent, filled = recipe.favorite, onPhoto = true,
             )
             val shopped = stringResource(R.string.recipe_shopped, servingsLabel(servings))
             IconAction(Glyph.BASKET, stringResource(if (inShopping) R.string.recipe_shop_update else R.string.recipe_shop), { haptics.confirm(); model.shop(servings); messages.show(shopped) }, onPhoto = true)
@@ -173,7 +181,7 @@ private fun Heading(recipe: Recipe) = Column(verticalArrangement = Arrangement.s
         recipe.cookMinutes?.let { stringResource(R.string.recipe_cook, durationLabel(it)) },
     )
     val details = (times + recipe.tags).joinToString(", ")
-    if (details.isNotEmpty()) PopoteText(details, style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
+    if (details.isNotEmpty()) PopoteText(details, style = PopoteTheme.type.data, color = PopoteTheme.colors.mute)
 }
 
 /** Ce qu'on s'était dit la dernière fois, avant de recommencer. */
@@ -190,12 +198,12 @@ fun ServingsStepper(servings: Int, onChange: (Int) -> Unit, modifier: Modifier =
     val colors = PopoteTheme.colors
     val haptics = rememberHaptics()
     fun step(delta: Int) { val next = (servings + delta).coerceIn(1, MAX_SERVINGS); if (next != servings) { haptics.tick(); onChange(next) } }
-    Row(modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(20.dp)).padding(6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         IconAction(Glyph.MINUS, stringResource(R.string.recipe_less), { step(-1) })
         val spoken = servingsLabel(servings)
         Column(Modifier.clearAndSetSemantics { contentDescription = spoken; liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
             RollingDigits(servings.toString(), PopoteTheme.type.counter, color = colors.ink)
-            PopoteText(pluralStringResource(R.plurals.servings_word, servings), style = PopoteTheme.type.small, color = colors.mute)
+            PopoteText(pluralStringResource(R.plurals.servings_word, servings), style = PopoteTheme.type.data, color = colors.mute)
         }
         IconAction(Glyph.PLUS, stringResource(R.string.recipe_more), { step(1) })
     }
@@ -206,11 +214,10 @@ const val MAX_SERVINGS = 50
 /** La mise en place : un bol par ingrédient sur le plan de travail. En grande police, les bols passent en liste. */
 @Composable
 private fun MiseEnPlace(ingredients: List<IngredientLine>, base: Int, servings: Int) {
-    val shape = RoundedCornerShape(24.dp)
     val asList = LocalDensity.current.fontScale > 1.4f
     // Le contenu des bols suit le geste, pas la mesure : plein à ras bord au double des portions.
     val fill = animateFloatAsState(((servings.toFloat() / base).coerceIn(.2f, 2f) / 2f + .4f).coerceAtMost(1.08f), if (LocalMotionLevel.current.decorative) tween(Motion.ENTER_MS, easing = Motion.Release) else snap(), label = "portions")
-    Column(Modifier.fillMaxWidth().background(PopoteTheme.colors.worktop, shape).padding(vertical = 16.dp, horizontal = 10.dp), Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxWidth().cloth(rememberStripes(ingredients)).padding(vertical = 16.dp, horizontal = SELVEDGE), Arrangement.spacedBy(16.dp)) {
         if (asList) {
             for (line in ingredients) {
                 val quantity = scale(line.quantity, base, servings)
@@ -243,7 +250,7 @@ private const val COLUMNS = 3
 @Composable
 private fun Quantity(quantity: Double, unit: String?) {
     val text = QuantityFormat.label(quantity, unit)
-    if (text.isNotEmpty()) RollingDigits(text, PopoteTheme.type.quantity, color = PopoteTheme.colors.mute)
+    if (text.isNotEmpty()) RollingDigits(text, PopoteTheme.type.figure, color = PopoteTheme.colors.ink)
 }
 
 @Composable

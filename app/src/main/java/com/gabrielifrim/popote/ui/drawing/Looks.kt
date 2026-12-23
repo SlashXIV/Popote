@@ -2,6 +2,7 @@ package com.gabrielifrim.popote.ui.drawing
 
 import androidx.compose.ui.graphics.Color
 import com.gabrielifrim.popote.domain.fold
+import java.util.concurrent.ConcurrentHashMap
 
 /** La forme d'un ingrédient dans son bol. */
 enum class Shape { POWDER, LIQUID, GRAIN, BALL, LEAF, SPRIG, SLICE, CUBE, TOMATO, STRIP, RING, CLOVE, MUSHROOM, WEDGE, CITRUS, STICK, EGG, BLOCK, SHAVING, FILLET, SQUARE }
@@ -104,8 +105,11 @@ object Looks {
     private fun key(text: String): String =
         fold(text).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }.joinToString(" ", " ", " ") { if (it.length > 3) it.trimEnd('s', 'x') else it }
 
-    fun of(name: String, aisle: String?): Look {
+    private val known = ConcurrentHashMap<Pair<String, String?>, Look>()
+
+    /** Gardé en mémoire : une recette demande l'aspect de ses ingrédients pour ses bols, sa couverture et chacune de ses bandes. */
+    fun of(name: String, aisle: String?): Look = known.getOrPut(name to aisle) {
         val wanted = key(name)
-        return dictionary.firstOrNull { (_, word) -> word in wanted }?.first ?: (fallback[aisle] ?: unknown).copy(seed = name)
+        dictionary.firstOrNull { (_, word) -> word in wanted }?.first ?: (fallback[aisle] ?: unknown).copy(seed = name)
     }
 }

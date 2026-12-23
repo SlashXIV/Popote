@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -88,12 +87,16 @@ import com.gabrielifrim.popote.ui.component.IconAction
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.Sheet
+import com.gabrielifrim.popote.ui.component.StatusBarIcons
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.drawing.Look
 import com.gabrielifrim.popote.ui.drawing.Looks
 import com.gabrielifrim.popote.ui.drawing.Pot
+import com.gabrielifrim.popote.ui.drawing.SELVEDGE
 import com.gabrielifrim.popote.ui.drawing.Shape
+import com.gabrielifrim.popote.ui.drawing.cloth
 import com.gabrielifrim.popote.ui.drawing.falling
+import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
@@ -133,6 +136,7 @@ fun CookScreen(app: PopoteApp, id: Long, servings: Int, startStep: Int, onExit: 
     val decorative = LocalMotionLevel.current.decorative
     val scope = rememberCoroutineScope()
     KeepScreenOn()
+    StatusBarIcons(light = PopoteTheme.colors.night)
 
     var step by rememberSaveable { mutableIntStateOf(startStep.coerceIn(0, state.steps.lastIndex)) }
     var custom by remember { mutableStateOf(false) }
@@ -227,7 +231,7 @@ private fun hover(bowl: Offset, pot: Offset, radius: Float) = Offset(pot.x + (bo
 private fun Ingredients(items: List<StepIngredient>, falling: List<IngredientLine>, pour: () -> Float, pot: Offset, bowls: MutableMap<String, Offset>) {
     val radius = with(LocalDensity.current) { 52.dp.toPx() }
     FlowRow(
-        Modifier.fillMaxWidth().background(PopoteTheme.colors.worktop, RoundedCornerShape(24.dp)).padding(vertical = 14.dp, horizontal = 6.dp),
+        Modifier.fillMaxWidth().cloth(rememberStripes(items.map { it.line })).padding(vertical = 14.dp, horizontal = SELVEDGE),
         Arrangement.SpaceEvenly, Arrangement.spacedBy(12.dp),
     ) {
         for (item in items) {
@@ -254,7 +258,7 @@ private fun Ingredients(items: List<StepIngredient>, falling: List<IngredientLin
                     76.dp,
                 ) { if (pours) 1f - ((pour() - .35f) / .35f).coerceIn(0f, 1f) else 1f }
                 PopoteText(line.name, style = PopoteTheme.type.strong, align = TextAlign.Center)
-                if (quantity.isNotEmpty()) PopoteText(quantity, style = PopoteTheme.type.quantity, color = PopoteTheme.colors.mute, align = TextAlign.Center)
+                if (quantity.isNotEmpty()) PopoteText(quantity, style = PopoteTheme.type.figure, align = TextAlign.Center)
             }
         }
     }
@@ -298,7 +302,7 @@ fun TimerRow(timer: KitchenTimer, onMinute: () -> Unit, onStop: () -> Unit, modi
     val overflow = remember { Animatable(1f) }
     LaunchedEffect(done) { if (done && level.decorative) repeat(3) { overflow.animateTo(1.22f, tween(240, easing = Motion.Release)); overflow.animateTo(1f, tween(360, easing = Motion.Enter)) } }
     Row(
-        modifier.fillMaxWidth().background(if (done) colors.highlight else colors.surface, RoundedCornerShape(20.dp)).padding(start = 10.dp, end = 4.dp).heightIn(min = 60.dp),
+        modifier.fillMaxWidth().background(if (done) colors.highlight else colors.surface).padding(start = 10.dp, end = 4.dp).heightIn(min = 60.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
     ) {
         Bowl("Bouillon", "Épicerie", Modifier.graphicsLayer { scaleX = overflow.value; scaleY = overflow.value }, 48.dp) { if (done) 1.08f else .1f + .95f * left / timer.totalSeconds.coerceAtLeast(1) }
@@ -306,7 +310,7 @@ fun TimerRow(timer: KitchenTimer, onMinute: () -> Unit, onStop: () -> Unit, modi
         // Annoncé à la fin seulement : pas une fois par seconde.
         val doneText = stringResource(R.string.timer_done)
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { if (done) liveRegion = LiveRegionMode.Assertive }) {
-            PopoteText(if (done) doneText else time, style = PopoteTheme.type.counter.copy(fontSize = PopoteTheme.type.title.fontSize), color = if (done) colors.onHighlight else colors.ink)
+            PopoteText(if (done) doneText else time, style = PopoteTheme.type.clock, color = if (done) colors.onHighlight else colors.ink)
             PopoteText(timer.label, style = PopoteTheme.type.small, color = if (done) colors.onHighlight else colors.mute, maxLines = 1)
         }
         IconAction(Glyph.PLUS, stringResource(R.string.timer_add_minute), onMinute, tint = if (done) colors.onHighlight else colors.ink)

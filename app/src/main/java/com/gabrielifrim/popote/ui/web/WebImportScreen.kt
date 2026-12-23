@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -20,7 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -51,6 +50,8 @@ import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.SwitchRow
 import com.gabrielifrim.popote.ui.drawing.Bowl
+import com.gabrielifrim.popote.ui.drawing.Hem
+import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -126,7 +127,8 @@ fun WebImportScreen(app: PopoteApp, shared: String, onBack: () -> Unit, onReview
 @Composable
 private fun Preview(found: WebResult.Found) {
     val recipe = found.recipe
-    RecipePicture(recipe, Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp)))
+    RecipePicture(recipe, Modifier.fillMaxWidth().height(180.dp).clipToBounds())
+    Hem(rememberStripes(recipe.ingredients), 20.dp)
     PopoteText(recipe.title, Modifier.semantics { heading() }, PopoteTheme.type.title)
     PopoteText(stringResource(R.string.web_from, found.host), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
     Column {
@@ -134,7 +136,7 @@ private fun Preview(found: WebResult.Found) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Bowl(line.name, line.aisle, size = 48.dp)
                 PopoteText(line.name, Modifier.weight(1f), PopoteTheme.type.strong)
-                PopoteText(QuantityFormat.label(line.quantity, line.unit), style = PopoteTheme.type.quantity, color = PopoteTheme.colors.mute)
+                PopoteText(QuantityFormat.label(line.quantity, line.unit), style = PopoteTheme.type.figure)
             }
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(PopoteTheme.colors.line))
         }

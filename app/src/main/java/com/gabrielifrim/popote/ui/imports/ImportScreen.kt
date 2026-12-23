@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -114,7 +113,7 @@ private fun CandidateCard(candidate: Candidate, onToggle: () -> Unit) {
     val colors = PopoteTheme.colors
     val recipe = if (candidate.canSave) candidate.recipe else candidate.recipe.copy(title = stringResource(R.string.import_untitled))
     Column(
-        Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(20.dp)).toggleable(candidate.selected, enabled = candidate.canSave, role = Role.Checkbox) { onToggle() }.padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().toggleable(candidate.selected, enabled = candidate.canSave, role = Role.Checkbox) { onToggle() },
         Arrangement.spacedBy(6.dp),
     ) {
         RecipeRow(recipe, listOf(servingsLabel(recipe.servings), pluralStringResource(R.plurals.ingredients, recipe.ingredients.size, recipe.ingredients.size)).joinToString(", ")) {

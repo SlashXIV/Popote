@@ -31,8 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -56,11 +56,11 @@ import com.gabrielifrim.popote.ui.component.Field
 import com.gabrielifrim.popote.ui.component.Glyph
 import com.gabrielifrim.popote.ui.component.IconAction
 import com.gabrielifrim.popote.ui.component.LocalMessages
-import com.gabrielifrim.popote.ui.component.PageHeader
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicker
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.component.TabScreen
+import com.gabrielifrim.popote.ui.component.ZoneHeader
 import com.gabrielifrim.popote.ui.drawing.Bowl
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
@@ -107,38 +107,38 @@ fun ShoppingScreen(app: PopoteApp, onTab: (Tab) -> Unit) = TabScreen(Tab.SHOPPIN
     val cleared = stringResource(R.string.shopping_cleared)
     val undo = stringResource(R.string.action_undo)
 
-    LazyColumn(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 32.dp),
-    ) {
-        item("titre") {
-            val subtitle = if (state.isEmpty) null else if (state.left == 0) stringResource(R.string.shopping_all_taken) else pluralStringResource(R.plurals.shopping_left, state.left, state.left)
-            PageHeader(stringResource(R.string.shopping_title), subtitle = subtitle) {
-                IconAction(Glyph.RECIPES, stringResource(R.string.shopping_from_recipes), { picking = true })
-                if (!state.isEmpty) IconAction(Glyph.TRASH, stringResource(R.string.shopping_clear), { model.clear { before -> messages.show(cleared, undo) { model.restore(before) } } })
+    Column(Modifier.fillMaxSize()) {
+        val left = if (state.isEmpty) null else if (state.left == 0) stringResource(R.string.shopping_all_taken) else pluralStringResource(R.plurals.shopping_left, state.left, state.left)
+        ZoneHeader(stringResource(R.string.shopping_title), detail = left, actions = {
+            IconAction(Glyph.RECIPES, stringResource(R.string.shopping_from_recipes), { picking = true })
+            if (!state.isEmpty) IconAction(Glyph.TRASH, stringResource(R.string.shopping_clear), { model.clear { before -> messages.show(cleared, undo) { model.restore(before) } } })
+        })
+        LazyColumn(
+            Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 4.dp, bottom = 32.dp),
+        ) {
+            item("ajout") {
+                val submit = { if (typed.isNotBlank()) { haptics.tick(); model.add(typed); typed = "" } }
+                Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                    Field(typed, { typed = it }, null, Modifier.weight(1f), stringResource(R.string.shopping_add_hint), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { submit() })
+                    IconAction(Glyph.PLUS, stringResource(R.string.shopping_add), submit)
+                }
             }
-        }
-        item("ajout") {
-            val submit = { if (typed.isNotBlank()) { haptics.tick(); model.add(typed); typed = "" } }
-            Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-                Field(typed, { typed = it }, null, Modifier.weight(1f), stringResource(R.string.shopping_add_hint), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { submit() })
-                IconAction(Glyph.PLUS, stringResource(R.string.shopping_add), submit)
+            if (state.isEmpty) item("vide") {
+                Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
+                    EmptyBowl()
+                    PopoteText(stringResource(R.string.shopping_empty_title), style = PopoteTheme.type.title, align = TextAlign.Center)
+                    PopoteText(stringResource(R.string.shopping_empty_text), color = PopoteTheme.colors.mute, align = TextAlign.Center)
+                }
             }
-        }
-        if (state.isEmpty) item("vide") {
-            Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
-                EmptyBowl()
-                PopoteText(stringResource(R.string.shopping_empty_title), style = PopoteTheme.type.title, align = TextAlign.Center)
-                PopoteText(stringResource(R.string.shopping_empty_text), color = PopoteTheme.colors.mute, align = TextAlign.Center)
+            for ((aisle, items) in state.toTake) {
+                item("rayon-$aisle") { AisleTitle(aisle, Modifier.animateItem()) }
+                items(items, key = { it.id }) { item -> ItemRow(item, Modifier.animateItem()) { haptics.tick(); model.take(item, it) } }
             }
-        }
-        for ((aisle, items) in state.toTake) {
-            item("rayon-$aisle") { AisleTitle(aisle, Modifier.animateItem()) }
-            items(items, key = { it.id }) { item -> ItemRow(item, Modifier.animateItem()) { haptics.tick(); model.take(item, it) } }
-        }
-        if (state.taken.isNotEmpty()) {
-            item("pris") { AisleTitle(stringResource(R.string.shopping_taken), Modifier.animateItem()) }
-            items(state.taken, key = { it.id }) { item -> ItemRow(item, Modifier.animateItem()) { haptics.tick(); model.take(item, it) } }
+            if (state.taken.isNotEmpty()) {
+                item("pris") { AisleTitle(stringResource(R.string.shopping_taken), Modifier.animateItem()) }
+                items(state.taken, key = { it.id }) { item -> ItemRow(item, Modifier.animateItem()) { haptics.tick(); model.take(item, it) } }
+            }
         }
     }
 
@@ -148,7 +148,7 @@ fun ShoppingScreen(app: PopoteApp, onTab: (Tab) -> Unit) = TabScreen(Tab.SHOPPIN
 }
 
 @Composable
-private fun AisleTitle(text: String, modifier: Modifier) = PopoteText(text, modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp).semantics { heading() }, PopoteTheme.type.section)
+private fun AisleTitle(text: String, modifier: Modifier) = PopoteText(text, modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp).semantics { heading() }, PopoteTheme.type.name)
 
 /** Toucher la ligne remplit le bol : l'article est pris, et il glisse vers « Pris ». */
 @Composable
@@ -165,6 +165,6 @@ private fun ItemRow(item: ShoppingItemEntity, modifier: Modifier, onTake: (Boole
             PopoteText(item.name, style = PopoteTheme.type.strong.copy(textDecoration = if (item.checked) TextDecoration.LineThrough else null), color = if (item.checked) colors.mute else colors.ink)
             if (item.origins.isNotEmpty() && !item.checked) PopoteText(item.origins, style = PopoteTheme.type.small, color = colors.mute, maxLines = 2)
         }
-        PopoteText(QuantityFormat.label(item.quantity, item.unit), Modifier.clearAndSetSemantics { }, PopoteTheme.type.quantity, colors.mute)
+        PopoteText(QuantityFormat.label(item.quantity, item.unit), Modifier.clearAndSetSemantics { }, PopoteTheme.type.figure, if (item.checked) colors.mute else colors.ink)
     }
 }

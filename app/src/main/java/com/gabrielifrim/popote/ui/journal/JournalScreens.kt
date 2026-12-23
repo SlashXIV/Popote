@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,8 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gabrielifrim.popote.PopoteApp
@@ -147,11 +146,11 @@ fun JournalScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
             entries.lastOrNull()?.let { PopoteText(stringResource(R.string.journal_since, MONTH_YEAR.format(Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()))), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute) }
         }
         for (entry in entries) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { open = entry }.padding(vertical = 6.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).clickable(role = Role.Button) { open = entry }.padding(vertical = 6.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                 if (entry.photo != null) Photo(entry.photo!!, Modifier.size(84.dp).clip(CircleShape)) else Plate(recipe.served(), Modifier.size(84.dp))
                 Column(Modifier.weight(1f)) {
-                    PopoteText(dayLabel(entry.at), style = PopoteTheme.type.section)
-                    PopoteText(servingsLabel(entry.servings), style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
+                    PopoteText(dayLabel(entry.at), style = PopoteTheme.type.figure)
+                    PopoteText(servingsLabel(entry.servings), style = PopoteTheme.type.data, color = PopoteTheme.colors.mute)
                     entry.note?.let { PopoteText(it) }
                 }
             }

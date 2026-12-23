@@ -9,19 +9,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,11 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -50,21 +50,22 @@ import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.RecipeSort
 import com.gabrielifrim.popote.domain.browse
-import com.gabrielifrim.popote.ui.component.EmptyBowl
 import com.gabrielifrim.popote.ui.component.ActionRow
 import com.gabrielifrim.popote.ui.component.Chip
+import com.gabrielifrim.popote.ui.component.EmptyBowl
 import com.gabrielifrim.popote.ui.component.Glyph
 import com.gabrielifrim.popote.ui.component.Icon
 import com.gabrielifrim.popote.ui.component.IconAction
-import com.gabrielifrim.popote.ui.component.PageHeader
 import com.gabrielifrim.popote.ui.component.PopoteButton
 import com.gabrielifrim.popote.ui.component.PopoteText
 import com.gabrielifrim.popote.ui.component.RecipePicture
 import com.gabrielifrim.popote.ui.component.SearchField
 import com.gabrielifrim.popote.ui.component.Sheet
-import com.gabrielifrim.popote.ui.component.StatusBarVeil
 import com.gabrielifrim.popote.ui.component.Tab
 import com.gabrielifrim.popote.ui.component.TabScreen
+import com.gabrielifrim.popote.ui.component.ZoneHeader
+import com.gabrielifrim.popote.ui.drawing.Hem
+import com.gabrielifrim.popote.ui.drawing.rememberStripes
 import com.gabrielifrim.popote.ui.durationLabel
 import com.gabrielifrim.popote.ui.servingsLabel
 import com.gabrielifrim.popote.ui.sharedCover
@@ -120,54 +121,48 @@ fun HomeScreen(app: PopoteApp, onTab: (Tab) -> Unit, openRecipe: (Long) -> Unit,
     var adding by remember { mutableStateOf(false) }
     var sorting by remember { mutableStateOf(false) }
     val filter = state.filter
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
-    val direction = LocalLayoutDirection.current
-    LazyVerticalGrid(
-        GridCells.Adaptive(150.dp),
-        Modifier.fillMaxSize().background(PopoteTheme.colors.background),
-        contentPadding = PaddingValues(
-            start = 20.dp + insets.calculateLeftPadding(direction), end = 20.dp + insets.calculateRightPadding(direction),
-            top = insets.calculateTopPadding() + 8.dp, bottom = 24.dp,
-        ),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        fun wide(key: String, content: @Composable () -> Unit) = item(key, { GridItemSpan(maxLineSpan) }) { content() }
+    Column(Modifier.fillMaxSize()) {
+        ZoneHeader(stringResource(R.string.home_title), actions = {
+            val label = stringResource(if (filter.searching) R.string.action_close_search else R.string.action_search)
+            IconAction(if (filter.searching) Glyph.CLOSE else Glyph.SEARCH, label, { model.filter.value = filter.copy(searching = !filter.searching, search = "") })
+            IconAction(Glyph.PLUS, stringResource(R.string.action_add), { adding = true })
+            IconAction(Glyph.GEAR, stringResource(R.string.settings_title), { open("settings") })
+        })
+        LazyVerticalGrid(
+            GridCells.Adaptive(150.dp),
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            fun wide(key: String, content: @Composable () -> Unit) = item(key, { GridItemSpan(maxLineSpan) }) { content() }
 
-        wide("titre") {
-            PageHeader(stringResource(R.string.home_title)) {
-                val label = stringResource(if (filter.searching) R.string.action_close_search else R.string.action_search)
-                IconAction(if (filter.searching) Glyph.CLOSE else Glyph.SEARCH, label, { model.filter.value = filter.copy(searching = !filter.searching, search = "") })
-                IconAction(Glyph.PLUS, stringResource(R.string.action_add), { adding = true })
-                IconAction(Glyph.GEAR, stringResource(R.string.settings_title), { open("settings") })
+            if (filter.searching) wide("recherche") {
+                val focus = remember { FocusRequester() }
+                LaunchedEffect(Unit) { focus.requestFocus() }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SearchField(filter.search, { model.filter.value = filter.copy(search = it) }, stringResource(R.string.home_search_hint), Modifier.focusRequester(focus))
+                    ActionRow(stringResource(R.string.cookwith_title), { open("cookwith") }, help = stringResource(R.string.cookwith_help))
+                }
             }
-        }
-        if (filter.searching) wide("recherche") {
-            val focus = remember { FocusRequester() }
-            LaunchedEffect(Unit) { focus.requestFocus() }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SearchField(filter.search, { model.filter.value = filter.copy(search = it) }, stringResource(R.string.home_search_hint), Modifier.focusRequester(focus))
-                ActionRow(stringResource(R.string.cookwith_title), { open("cookwith") }, help = stringResource(R.string.cookwith_help))
+            state.tonight?.let { tonight -> wide("ce soir") { TonightCard(tonight, openRecipe) { cook(tonight.recipe.id, tonight.servings ?: tonight.recipe.servings) } } }
+            if (state.total > 0) wide("filtres") {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconAction(Glyph.SORT, stringResource(R.string.sort_by, stringResource(sortLabels.getValue(state.sort))), { sorting = true })
+                    Chip(stringResource(R.string.home_favorites), filter.favorites, { model.filter.value = filter.copy(favorites = it) })
+                    for (tag in state.tags) Chip(tag, tag in filter.tags, { on -> model.filter.value = filter.copy(tags = if (on) filter.tags + tag else filter.tags - tag) })
+                }
             }
-        }
-        state.tonight?.let { tonight -> wide("ce soir") { TonightCard(tonight, openRecipe) { cook(tonight.recipe.id, tonight.servings ?: tonight.recipe.servings) } } }
-        if (state.total > 0) wide("filtres") {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconAction(Glyph.SORT, stringResource(R.string.sort_by, stringResource(sortLabels.getValue(state.sort))), { sorting = true })
-                Chip(stringResource(R.string.home_favorites), filter.favorites, { model.filter.value = filter.copy(favorites = it) })
-                for (tag in state.tags) Chip(tag, tag in filter.tags, { on -> model.filter.value = filter.copy(tags = if (on) filter.tags + tag else filter.tags - tag) })
+            if (state.recipes.isEmpty()) wide("vide") {
+                val none = state.total == 0
+                Empty(if (none) { { adding = true } } else null, stringResource(if (none) R.string.home_empty_title else R.string.home_no_match_title), stringResource(if (none) R.string.home_empty_text else R.string.home_no_match_text))
             }
-        }
-        if (state.recipes.isEmpty()) wide("vide") {
-            val none = state.total == 0
-            Empty(if (none) { { adding = true } } else null, stringResource(if (none) R.string.home_empty_title else R.string.home_no_match_title), stringResource(if (none) R.string.home_empty_text else R.string.home_no_match_text))
-        }
-        items(state.recipes, key = { it.id }) { recipe ->
-            // La couverture du plat du soir est déjà à l'écran : deux éléments partagés de même clé se gêneraient.
-            RecipeCard(recipe, shared = recipe.id != state.tonight?.recipe?.id, onClick = { openRecipe(recipe.id) })
+            items(state.recipes, key = { it.id }) { recipe ->
+                // La couverture du plat du soir est déjà à l'écran : deux éléments partagés de même clé se gêneraient.
+                RecipeCard(recipe, shared = recipe.id != state.tonight?.recipe?.id, onClick = { openRecipe(recipe.id) })
+            }
         }
     }
-    StatusBarVeil()
 
     if (adding) Sheet(stringResource(R.string.add_title), { adding = false }) {
         ActionRow(stringResource(R.string.add_write), { adding = false; open("edit/0") }, help = stringResource(R.string.add_write_help))
@@ -186,10 +181,10 @@ private val sortLabels = mapOf(
 @Composable
 private fun TonightCard(tonight: Tonight, openRecipe: (Long) -> Unit, onCook: () -> Unit) {
     val colors = PopoteTheme.colors
-    val shape = RoundedCornerShape(26.dp)
     val recipe = tonight.recipe
-    Column(Modifier.fillMaxWidth().shadow(3.dp, shape).background(colors.surface, shape).clip(shape).clickable(role = Role.Button) { openRecipe(recipe.id) }) {
+    Column(Modifier.fillMaxWidth().background(colors.surface).clickable(role = Role.Button) { openRecipe(recipe.id) }) {
         RecipePicture(recipe, Modifier.fillMaxWidth().height(190.dp).sharedCover(recipe.id))
+        Hem(rememberStripes(recipe.ingredients), 22.dp)
         Column(Modifier.padding(horizontal = 18.dp).padding(top = 14.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val title = recipe.title.replaceFirstChar { it.lowercase() }
             PopoteText(if (tonight.servings != null) stringResource(R.string.home_tonight, title) else recipe.title, style = PopoteTheme.type.title)
@@ -204,16 +199,17 @@ private fun TonightCard(tonight: Tonight, openRecipe: (Long) -> Unit, onCook: ()
 private fun RecipeCard(recipe: Recipe, shared: Boolean, onClick: () -> Unit) {
     val colors = PopoteTheme.colors
     Column(
-        Modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {}.padding(bottom = 6.dp),
+        Modifier.clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {}.padding(bottom = 6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Box {
-            RecipePicture(recipe, Modifier.fillMaxWidth().aspectRatio(1f).then(if (shared) Modifier.sharedCover(recipe.id) else Modifier).clip(RoundedCornerShape(18.dp)))
-            if (recipe.favorite) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).background(colors.surface, RoundedCornerShape(14.dp)).padding(5.dp)) { Icon(Glyph.STAR, tint = colors.favorite, size = 16.dp, filled = true) }
+            RecipePicture(recipe, Modifier.fillMaxWidth().aspectRatio(1f).then(if (shared) Modifier.sharedCover(recipe.id) else Modifier).clipToBounds())
+            if (recipe.favorite) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).background(colors.surface, CircleShape).padding(7.dp)) { Icon(Glyph.STAR, tint = colors.accent, size = 16.dp, filled = true) }
         }
-        PopoteText(recipe.title, Modifier.padding(top = 6.dp), PopoteTheme.type.strong, maxLines = 3)
+        Hem(rememberStripes(recipe.ingredients), 11.dp)
+        PopoteText(recipe.title, Modifier.padding(top = 6.dp), PopoteTheme.type.name, maxLines = 3)
         val details = listOfNotNull(recipe.totalMinutes?.let { durationLabel(it) }, servingsLabel(recipe.servings)).joinToString(", ")
-        PopoteText(details, style = PopoteTheme.type.small, color = colors.mute)
+        PopoteText(details, style = PopoteTheme.type.data, color = colors.mute)
     }
 }
 

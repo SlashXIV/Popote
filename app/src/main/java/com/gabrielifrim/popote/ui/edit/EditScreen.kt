@@ -22,19 +22,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
@@ -55,15 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.BundleCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gabrielifrim.popote.PopoteApp
 import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.data.IngredientEntity
-import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.domain.ImportWarning
+import com.gabrielifrim.popote.domain.IngredientLine
 import com.gabrielifrim.popote.domain.QuantityFormat
 import com.gabrielifrim.popote.domain.Recipe
 import com.gabrielifrim.popote.domain.RecipeTextFormat
@@ -88,6 +89,7 @@ import com.gabrielifrim.popote.ui.imports.aiInstructions
 import com.gabrielifrim.popote.ui.imports.warningText
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
 import com.gabrielifrim.popote.ui.recipe.ServingsStepper
+import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 import java.io.Serializable
 import kotlinx.coroutines.flow.first
@@ -203,9 +205,9 @@ fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
     PushedScreen(stringResource(if (id == 0L) R.string.edit_new else R.string.edit_title), leave, bottom = { PopoteButton(stringResource(R.string.edit_save), save, Modifier.fillMaxWidth()) }) {
         // La couverture se dessine pendant la saisie ; toucher ajoute une photo.
         val photoLabel = stringResource(if (draft.photo == null) R.string.edit_add_photo else R.string.edit_change_photo)
-        Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(24.dp)).clickable(onClickLabel = photoLabel, role = Role.Button) { photoSheet = true }) {
+        Box(Modifier.fillMaxWidth().height(170.dp).clipToBounds().clickable(onClickLabel = photoLabel, role = Role.Button) { photoSheet = true }) {
             RecipePicture(draft.toRecipe(null), Modifier.fillMaxWidth().height(170.dp))
-            Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).background(PopoteTheme.colors.surface, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 9.dp)) { PopoteText(photoLabel, style = PopoteTheme.type.strong) }
+            Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).background(PopoteTheme.colors.surface, CircleShape).padding(horizontal = 14.dp, vertical = 9.dp)) { PopoteText(photoLabel, style = PopoteTheme.type.strong) }
         }
         val missing = stringResource(R.string.edit_title_missing)
         Field(draft.title, { model.titleMissing = false; model.edit { copy(title = it) } }, stringResource(R.string.edit_name), Modifier.fillMaxWidth(), stringResource(R.string.edit_name_hint),
@@ -220,10 +222,10 @@ fun EditScreen(app: PopoteApp, id: Long, onBack: () -> Unit) {
         Heading(stringResource(R.string.edit_ingredients))
         Column {
             draft.lines.forEachIndexed { i, item ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { line = i }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { line = i }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                     Bowl(item.name, item.aisle, size = 52.dp)
                     PopoteText(item.name, Modifier.weight(1f), PopoteTheme.type.strong)
-                    PopoteText(QuantityFormat.label(item.quantity, item.unit), style = PopoteTheme.type.quantity, color = PopoteTheme.colors.mute)
+                    PopoteText(QuantityFormat.label(item.quantity, item.unit), style = PopoteTheme.type.figure)
                 }
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(PopoteTheme.colors.line))
             }
@@ -350,10 +352,10 @@ private fun IngredientSheet(initial: IngredientLine?, catalog: List<IngredientEn
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (fraction in listOf("¼", "⅓", "½", "¾")) {
                 Box(
-                    Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(PopoteTheme.colors.worktop)
+                    Modifier.weight(1f).heightIn(min = 48.dp).clip(PopoteShapes.Soft).background(PopoteTheme.colors.accentSoft)
                         .clickable(role = Role.Button) { quantity = (quantity.trim().trimEnd('¼', '⅓', '½', '¾').trim() + " " + fraction).trim(); badQuantity = false },
                     Alignment.Center,
-                ) { PopoteText(fraction, style = PopoteTheme.type.title, align = TextAlign.Center) }
+                ) { PopoteText(fraction, style = PopoteTheme.type.figure, align = TextAlign.Center) }
             }
         }
         val none = stringResource(R.string.ingredient_no_unit)

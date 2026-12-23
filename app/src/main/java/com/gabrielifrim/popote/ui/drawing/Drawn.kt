@@ -104,12 +104,13 @@ private const val RADIUS = .39f
 fun Cover(title: String, ingredients: List<IngredientLine>, modifier: Modifier = Modifier) {
     val colors = PopoteTheme.colors
     val served = remember(ingredients, colors) { coverOrder(ingredients).map { Served(Looks.of(it.name, it.aisle), colors.day.aisle(it.aisle)) } }
-    BoxWithConstraints(modifier.background(colors.worktop)) {
+    val stripes = rememberStripes(ingredients)
+    BoxWithConstraints(modifier.background(colors.cloth)) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         if (width == 0 || height == 0) return@BoxWithConstraints
-        val key = "couverture|$title|${served.joinToString { it.look.seed }}|${colors.night}"
-        rememberDrawing(key, width, height) { cover(title, served, colors.night) }?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+        val key = "couverture|$title|${ingredients.joinToString { it.name + it.aisle }}|${colors.night}"
+        rememberDrawing(key, width, height) { cover(title, served, stripes, colors.night) }?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
     }
 }
 

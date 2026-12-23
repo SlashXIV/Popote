@@ -9,16 +9,21 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -37,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -46,7 +52,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.gabrielifrim.popote.R
 import com.gabrielifrim.popote.ui.motion.pressScale
+import com.gabrielifrim.popote.ui.theme.OnZone
+import com.gabrielifrim.popote.ui.theme.PopoteShapes
 import com.gabrielifrim.popote.ui.theme.PopoteTheme
 
 @Composable
@@ -121,58 +130,71 @@ enum class ButtonKind { MAIN, SOFT }
 fun PopoteButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: ButtonKind = ButtonKind.MAIN) {
     val colors = PopoteTheme.colors
     val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(16.dp)
+    val main = kind == ButtonKind.MAIN
     Box(
         modifier
             .pressScale(interaction)
-            .defaultMinSize(minHeight = 54.dp)
-            .clip(shape)
-            .background(if (kind == ButtonKind.MAIN) colors.highlight else colors.accentSoft)
+            .defaultMinSize(minHeight = if (main) 58.dp else 52.dp)
+            .clip(PopoteShapes.Soft)
+            .background(if (main) colors.highlight else colors.accentSoft)
             .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        PopoteText(text, style = PopoteTheme.type.action, color = if (kind == ButtonKind.MAIN) colors.onHighlight else colors.accent, align = TextAlign.Center)
+        PopoteText(text, style = if (main) PopoteTheme.type.action else PopoteTheme.type.name, color = if (main) colors.onHighlight else colors.ink, align = TextAlign.Center)
     }
 }
 
-/** Une puce qu'on allume ou qu'on éteint. La cible fait 48 dp, le dessin 40. */
+/** Une puce qu'on allume ou qu'on éteint : pleine quand elle est allumée. La cible fait 48 dp, le dessin 44. */
 @Composable
 fun Chip(text: String, selected: Boolean, onToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val colors = PopoteTheme.colors
-    val shape = RoundedCornerShape(20.dp)
+    val shape = PopoteShapes.Soft
     Box(modifier.heightIn(min = 48.dp).toggleable(selected, remember { MutableInteractionSource() }, null, role = Role.Checkbox, onValueChange = onToggle), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.heightIn(min = 40.dp).clip(shape).background(if (selected) colors.accent else colors.surface).border(1.dp, if (selected) colors.accent else colors.line, shape)
+            Modifier.heightIn(min = 44.dp).clip(shape).background(if (selected) colors.accent else colors.surface).border(1.5.dp, if (selected) colors.accent else colors.edge, shape)
                 .padding(horizontal = 15.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) { PopoteText(text, style = PopoteTheme.type.strong, color = if (selected) colors.onAccent else colors.ink) }
     }
 }
 
-/** En-tête d'écran : le titre, et ce qu'il précise dessous, jamais au-dessus. */
+/**
+ * En-tête d'écran, sur la zone aubergine qui passe sous l'heure et la batterie : le titre, ce qu'il précise dessous, jamais
+ * au-dessus. [below] : ce qui se lit avec lui (les fils des courses, l'heure du repas).
+ */
 @Composable
-fun PageHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            PopoteText(title, Modifier.semantics { heading() }, PopoteTheme.type.poster)
-            if (subtitle != null) PopoteText(subtitle, style = PopoteTheme.type.small, color = PopoteTheme.colors.mute)
+fun ZoneHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    below: @Composable ColumnScope.() -> Unit = {},
+) = OnZone {
+    StatusBarIcons(light = true)
+    Column(modifier.fillMaxWidth().background(PopoteTheme.colors.background).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(bottom = 14.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = if (onBack == null) 20.dp else 4.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) IconAction(Glyph.BACK, stringResource(R.string.action_back), onBack)
+            PopoteText(title, Modifier.weight(1f).semantics { heading() }, if (onBack == null) PopoteTheme.type.poster else PopoteTheme.type.page)
+            Row(content = actions)
         }
-        Row(horizontalArrangement = Arrangement.End, content = actions)
+        if (detail != null) PopoteText(detail, Modifier.padding(horizontal = 20.dp), PopoteTheme.type.data, PopoteTheme.colors.mute)
+        below()
     }
 }
 
 @Composable
 fun SearchField(value: String, onValueChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, onDone: () -> Unit = {}) {
     val colors = PopoteTheme.colors
-    val shape = RoundedCornerShape(14.dp)
+    val shape = PopoteShapes.Soft
     BasicTextField(
         value, onValueChange, modifier,
         textStyle = PopoteTheme.type.body.copy(color = colors.ink), singleLine = true, cursorBrush = SolidColor(colors.accent),
         keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search), keyboardActions = KeyboardActions { onDone() },
         decorationBox = { inner ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 50.dp).background(colors.surface, shape).border(1.dp, colors.line, shape).padding(horizontal = 14.dp),
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).background(colors.surface, shape).border(1.5.dp, colors.edge, shape).padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Glyph.SEARCH, tint = colors.mute, size = 20.dp)

@@ -8,6 +8,8 @@ import com.gabrielifrim.popote.timer.decodeTimer
 import com.gabrielifrim.popote.timer.encode
 import com.gabrielifrim.popote.ui.drawing.Looks
 import com.gabrielifrim.popote.ui.drawing.Shape
+import com.gabrielifrim.popote.ui.drawing.spans
+import com.gabrielifrim.popote.ui.drawing.stripesOf
 import com.gabrielifrim.popote.ui.edit.Draft
 import com.gabrielifrim.popote.ui.motion.MotionLevel
 import com.gabrielifrim.popote.ui.motion.motionLevelOf
@@ -66,5 +68,31 @@ class AppLogicTest {
         // Inconnu : l'aspect de son rayon, avec son propre nom pour graine.
         assertThat(Looks.of("Zorglub", "Crèmerie").shape).isEqualTo(Shape.LIQUID)
         assertThat(Looks.of("Zorglub", "Crèmerie").seed).isEqualTo("Zorglub")
+    }
+
+    private fun lines(vararg names: String) = names.map { IngredientLine(it, 1.0, null, "Épicerie") }
+
+    @Test
+    fun une_recette_a_toujours_les_memes_rayures() {
+        val stripes = stripesOf(lines("Tomate", "Curry", "Oignon", "Riz", "Tomates"))
+        assertThat(stripes).isEqualTo(stripesOf(lines("Tomate", "Curry", "Oignon", "Riz", "Tomates")))
+        // Une par ingrédient, dans l'ordre : « Tomate » et « Tomates » n'en font qu'une.
+        assertThat(stripes.map { it.wide }).containsExactly(true, false, true, true).inOrder()
+        // L'oignon prend la couleur de sa peau ; le riz, pâle jusqu'au bout, un liseré.
+        assertThat(stripes[2].color).isEqualTo(Looks.of("Oignon", null).skin)
+        assertThat(stripes.map { it.edge != null }).containsExactly(false, false, false, true).inOrder()
+    }
+
+    @Test
+    fun les_rayures_tiennent_dans_la_bande() {
+        val many = List(30) { "Zorglub $it" }.toTypedArray()
+        for (stripes in listOf(stripesOf(emptyList()), stripesOf(lines("Riz")), stripesOf(lines(*many)))) for (mirror in listOf(true, false)) {
+            val spans = spans(stripes, mirror)
+            assertThat(spans).hasSize(if (mirror && stripes.isNotEmpty()) 2 * stripes.size - 1 else stripes.size)
+            if (mirror) assertThat(spans.map { it.stripe }).isEqualTo(spans.map { it.stripe }.reversed())
+            var end = 0f
+            for (span in spans) { assertThat(span.start).isGreaterThan(end); assertThat(span.width).isGreaterThan(0f); end = span.start + span.width }
+            assertThat(end).isLessThan(1f)
+        }
     }
 }

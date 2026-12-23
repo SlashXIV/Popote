@@ -12,7 +12,7 @@ import org.junit.Test
 /** Seuils de l'atelier (DESIGN.md §4) : texte 7:1, secondaire et accents 4,5:1, graphiques 3:1, émaux distincts pour les daltoniens. */
 class PaletteTest {
     private val palettes = listOf("clair" to Palettes.Day, "sombre" to Palettes.Night)
-    private fun PopoteColors.grounds() = mapOf("fond" to background, "surface" to surface, "plan de travail" to worktop)
+    private fun PopoteColors.grounds() = mapOf("lin" to background, "lin clair" to surface, "torchon" to cloth)
     private fun PopoteColors.glazes() = aisles + ("Divers" to otherAisle)
 
     @Test
@@ -20,13 +20,16 @@ class PaletteTest {
         for ((ground, bg) in c.grounds()) {
             contrast("$name encre/$ground", c.ink, bg, 7.0)
             for ((role, color) in mapOf("secondaire" to c.mute, "accent" to c.accent, "alerte" to c.danger)) contrast("$name $role/$ground", color, bg, 4.5)
-            for ((aisle, glaze) in c.glazes() + ("favori" to c.favorite)) contrast("$name $aisle/$ground", glaze, bg, 3.0)
+            for ((part, color) in c.glazes() + ("contour" to c.edge)) contrast("$name $part/$ground", color, bg, 3.0)
         }
         contrast("$name bouton principal", c.onHighlight, c.highlight, 7.0)
-        contrast("$name bouton secondaire", c.accent, c.accentSoft, 4.5)
+        contrast("$name bouton secondaire", c.ink, c.accentSoft, 7.0)
         contrast("$name sélection", c.onAccent, c.accent, 4.5)
+        contrast("$name titre sur zone", c.onZone, c.zone, 7.0)
+        contrast("$name précision sur zone", c.zoneMute, c.zone, 4.5)
+        contrast("$name action sur zone", c.highlight, c.zone, 3.0)
         contrast("$name message", c.background, c.ink, 7.0)
-        contrast("$name action du message", if (c.night) c.onAccent else c.highlight, c.ink, 4.5)
+        contrast("$name action du message", if (c.night) c.zone else c.highlight, c.ink, 4.5)
     }
 
     @Test

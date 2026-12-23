@@ -125,8 +125,8 @@ internal fun DrawScope.bowl(x: Float, y: Float, r: Float, served: Served, fill: 
     bowlGloss(x, y, r)
 }
 
-/** Une couverture : les bols des vrais ingrédients sur un plan de travail. Même titre, même dessin. */
-internal fun DrawScope.cover(title: String, ingredients: List<Served>, night: Boolean) {
+/** Une couverture : les bols des vrais ingrédients sur un plan de travail, et le torchon à leurs rayures. Même titre, même dessin. */
+internal fun DrawScope.cover(title: String, ingredients: List<Served>, stripes: List<Stripe>, night: Boolean) {
     val (w, h) = size
     val random = Seeded(title)
     val u = min(w, h)
@@ -138,7 +138,7 @@ internal fun DrawScope.cover(title: String, ingredients: List<Served>, night: Bo
     drawRect(Brush.linearGradient(listOf(Color(0x29FFFAEB), Color(0x241E0818)), Offset.Zero, Offset(w, h)))
     val sx = if (random.next() < .5f) 1f else -1f
     val sy = if (random.next() < .5f) 1f else -1f
-    if (random.next() < .55f) towel(w / 2 + sx * u * .3f, h / 2 + sy * u * .3f, u * .72f, u * 1.5f, sx * .42f, if (worktop == BRICK) PLUM else BRICK)
+    if (random.next() < .55f) towel(w / 2 + sx * u * .3f, h / 2 + sy * u * .3f, u * .72f, u * 1.5f, sx * .42f, stripes)
     spoon(w / 2 - sx * u * .47f, h / 2 + sy * u * .02f - (if (sy > 0) 0f else u * .06f), u * .78f, sx * (if (sy > 0) .5f else 2.6f))
     PLACES.zip(ingredients).forEach { (place, served) -> bowl(w / 2 + place.x * u * sx, h / 2 + place.y * u * sy, place.r * u, served) }
 
@@ -154,9 +154,8 @@ internal fun DrawScope.cover(title: String, ingredients: List<Served>, night: Bo
     }
 }
 
-private val BRICK = Color(0xFFB9553A)
 private val PLUM = Color(0xFF7A2F6B)
-private val WORKTOPS = listOf(Color(0xFFF0B43C), Color(0xFF5B2752), Color(0xFFEAD3AC), BRICK, Color(0xFF77883F), Color(0xFF35506B))
+private val WORKTOPS = listOf(Color(0xFFF0B43C), Color(0xFF5B2752), Color(0xFFEAD3AC), Color(0xFFB9553A), Color(0xFF77883F), Color(0xFF35506B))
 
 private class Place(val x: Float, val y: Float, val r: Float)
 
@@ -177,11 +176,16 @@ private fun DrawScope.spoon(x: Float, y: Float, l: Float, angle: Float) = withTr
     oval(Color(0xFFD49C62), -l * .008f, -l * .01f, l * .098f, l * .15f); oval(Color(0xFFC08A51), l * .015f, l * .02f, l * .075f, l * .12f)
 }
 
-private fun DrawScope.towel(x: Float, y: Float, w: Float, h: Float, angle: Float, stripe: Color) = withTransform({ translate(x, y); rotate(angle * 360f / TAU, Offset.Zero) }) {
+private fun DrawScope.towel(x: Float, y: Float, w: Float, h: Float, angle: Float, stripes: List<Stripe>) = withTransform({ translate(x, y); rotate(angle * 360f / TAU, Offset.Zero) }) {
     box(SHADOW.copy(alpha = .18f), -w / 2 + w * .02f, -h / 2 + w * .025f, w, h)
     box(Color(0xFFFBF3E6), -w / 2, -h / 2, w, h)
-    for (k in floatArrayOf(.1f, .16f, .84f, .9f)) box(stripe, -w / 2 + w * k, -h / 2, w * .025f, h)
-    box(PLUM.copy(alpha = .09f), -w / 2, -h * .02f, w, h * .04f)
+    var at = .06f
+    for (stripe in stripes) {
+        val width = if (stripe.wide) .034f else .012f
+        if (at + width > .46f) break // le milieu reste nu
+        for (k in floatArrayOf(at, 1f - at - width)) box(stripe.edge ?: stripe.color, -w / 2 + w * k, -h / 2, w * width, h)
+        at += width + .014f
+    }
 }
 
 /** Un contenu mêlé (cocotte, assiette) : chaque aspect avec sa dose, de 0 à 1. */

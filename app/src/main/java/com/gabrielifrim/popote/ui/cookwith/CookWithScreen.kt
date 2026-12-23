@@ -3,7 +3,6 @@ package com.gabrielifrim.popote.ui.cookwith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -41,6 +39,7 @@ import com.gabrielifrim.popote.ui.component.PushedScreen
 import com.gabrielifrim.popote.ui.component.RecipeRow
 import com.gabrielifrim.popote.ui.component.SearchField
 import com.gabrielifrim.popote.ui.drawing.Bowl
+import com.gabrielifrim.popote.ui.drawing.cloth
 import com.gabrielifrim.popote.ui.motion.LocalMotionLevel
 import com.gabrielifrim.popote.ui.motion.Motion
 import com.gabrielifrim.popote.ui.motion.rememberHaptics
@@ -80,7 +79,7 @@ fun CookWithScreen(app: PopoteApp, onBack: () -> Unit, openRecipe: (Long) -> Uni
     PushedScreen(stringResource(R.string.cookwith_title), onBack) {
         SearchField(state.search, { model.search.value = it }, stringResource(R.string.cookwith_hint))
         if (state.ingredients.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().background(PopoteTheme.colors.worktop, RoundedCornerShape(24.dp)).padding(vertical = 16.dp, horizontal = 8.dp), Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.fillMaxWidth().cloth(emptyList()).padding(vertical = 16.dp, horizontal = 8.dp), Arrangement.spacedBy(14.dp)) {
                 for (row in state.ingredients.chunked(4)) Row(Modifier.fillMaxWidth()) {
                     for (item in row) IngredientBowl(item, item.name in state.chosen, Modifier.weight(1f)) { haptics.tick(); model.toggle(item.name) }
                     repeat(4 - row.size) { Box(Modifier.weight(1f)) }
